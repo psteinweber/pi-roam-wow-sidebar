@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wow.sidebar",
+	"version": "0.1.0",
+	"title": "Wow Sidebar",
+	"description": "Pin projects to a row of icons in the sidebar and switch between them.",
+	"icon": "keep",
+	"requires": ["pi.coding", "pi.preferences", "pi.sessions"]
+}

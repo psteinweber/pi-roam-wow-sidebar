@@ -1,0 +1,289 @@
+/* The row stands on the same columns as Pi Roam's own rows and foot (`--rail-…`, set by its sidebar and its drawer). */
+.row,
+.first {
+	--pin-size: 1.75rem;
+
+	box-sizing: border-box;
+	/* Apart from a list that ends right above. */
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+	min-block-size: var(--pin-size);
+	min-inline-size: 0;
+	/* An icon's own space inside its button. */
+	--pin-inset: calc((var(--pin-size) - var(--semantic-dimension-size-icon)) / 2);
+
+	padding-inline: calc(var(--rail-inset, 0.75rem) + var(--rail-row-start, 0.5rem) - var(--pin-inset))
+		calc(var(--rail-inset, 0.75rem) + var(--rail-row-end, 0.5rem) - var(--pin-inset));
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+/* Only the pins scroll. The fades show that there are more. */
+.pins {
+	position: relative;
+	display: flex;
+	flex: 1;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	animation: fades linear both;
+	animation-timeline: scroll(self inline);
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		#000 var(--fade-start),
+		#000 calc(100% - var(--fade-end)),
+		transparent
+	);
+}
+
+@property --fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+/* A row that doesn't scroll has no timeline, and no fades. */
+@keyframes fades {
+	from {
+		--fade-start: 0px;
+		--fade-end: 1.25rem;
+	}
+	10%,
+	90% {
+		--fade-start: 1.25rem;
+		--fade-end: 1.25rem;
+	}
+	to {
+		--fade-start: 1.25rem;
+		--fade-end: 0px;
+	}
+}
+
+.views {
+	position: relative;
+}
+
+.pin {
+	display: inline-flex;
+	flex: none;
+}
+
+.icon,
+.choice {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-icon-secondary);
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.icon {
+	block-size: var(--pin-size);
+	inline-size: var(--pin-size);
+}
+
+.icon > svg,
+.choice > svg {
+	block-size: var(--semantic-dimension-size-icon);
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+.icon[aria-pressed="true"],
+.choice[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-text-primary);
+}
+
+@media (hover: hover) {
+	:is(.icon, .choice):hover:not([aria-pressed="true"]) {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+/* Inside its edge: the scrolling row would cut a ring around it. */
+:is(.icon, .choice):focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+.icon[data-lifted] {
+	background: var(--semantic-color-background-surface);
+	box-shadow: var(--semantic-shadow-popup);
+	cursor: grabbing;
+}
+
+.letters {
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 600;
+	line-height: 1;
+}
+
+.emoji {
+	font-size: 1rem;
+	line-height: 1;
+}
+
+/* The one shown is in full colour. */
+.icon:not([aria-pressed="true"], :hover, [data-lifted]) > .emoji {
+	filter: grayscale(0.7);
+	opacity: 0.75;
+}
+
+.dot {
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-end: 3px;
+	block-size: 6px;
+	inline-size: 6px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-icon-information);
+	box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
+}
+
+.first {
+	padding-inline-start: var(--rail-inset, 0.75rem);
+}
+
+.hint {
+	justify-content: flex-start;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	inline-size: 100%;
+	padding-inline-start: var(--rail-row-start, 0.5rem);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.title {
+	padding-block-end: var(--semantic-dimension-space-gap-x-small);
+}
+
+.title a span {
+	font-weight: 600;
+}
+
+.picker {
+	--choice-size: 2rem;
+
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(8, var(--choice-size));
+	justify-content: center;
+}
+
+.choice {
+	block-size: var(--choice-size);
+	inline-size: var(--choice-size);
+}
+
+/* A quiet line below the icons. */
+.other {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+}
+
+.other > input {
+	flex: 1;
+	min-inline-size: 0;
+	padding: var(--semantic-dimension-space-padding-x-small) 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.other > input::placeholder {
+	color: var(--semantic-color-text-secondary);
+}
+
+.other:focus-within {
+	border-radius: var(--semantic-dimension-radius-small);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+.choices {
+	padding: var(--semantic-dimension-space-padding-x-small);
+}
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.said {
+	position: absolute;
+	block-size: 1px;
+	inline-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* A finger needs more room. */
+@media (width < 48rem) {
+	.row,
+	.first {
+		--pin-size: 2.5rem;
+	}
+
+	.picker {
+		--choice-size: min(2.5rem, (100vw - 3rem) / 8);
+	}
+
+	.emoji {
+		font-size: 1.25rem;
+	}
+
+	.dot {
+		inset-block-start: 6px;
+		inset-inline-end: 6px;
+	}
+
+	:is(.title, .other) .emoji {
+		font-size: 1rem;
+	}
+}
+
+@media (forced-colors: active) {
+	.icon[aria-pressed="true"],
+	.choice[aria-pressed="true"] {
+		outline: 1px solid Highlight;
+	}
+}
+
+/* Laid out but not drawn, so that it is back at once. It takes no room, no focus, and nobody hears it. */
+.away {
+	position: absolute;
+	inset-inline: 0;
+	block-size: 0;
+	overflow: hidden;
+	content-visibility: hidden;
+	contain: strict;
+}
