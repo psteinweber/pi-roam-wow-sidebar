@@ -1,14 +1,19 @@
-// How fast a switch is, with 300 sessions in 40 projects. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
+// How fast a switch is, with 300 sessions in 40 projects, 75 of them unread and 14 projects with an icon. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { BROWSER_SKIP } from "@earendil-works/pi-roam/v1/testing";
+import { ICON_NAMES, storedIcon } from "../icons.ts";
 import { APP, NAMES, pinButton, ROW, TITLE, world } from "./world.ts";
 
 type Run = { readonly painted: number; readonly longest: number; readonly dropped: number; readonly frames: number };
 
 /** Presses a button and watches: when the new view was painted, and the frames until its slide has ended. */
-const MEASURE = (selector: string, title: string) => `new Promise((done) => {
+const MEASURE = (
+	selector: string,
+	title: string,
+	shown = `${TITLE} === ${JSON.stringify(title)}`,
+) => `new Promise((done) => {
 	const frames = [];
 	const start = performance.now();
 	document.querySelector(${JSON.stringify(selector)}).click();
@@ -17,7 +22,7 @@ const MEASURE = (selector: string, title: string) => `new Promise((done) => {
 	const frame = (now) => {
 		frames.push([now - last, painted !== undefined]);
 		last = now;
-		if (painted === undefined && ${TITLE} === ${JSON.stringify(title)}) {
+		if (painted === undefined && ${shown}) {
 			const channel = new MessageChannel();
 			channel.port1.onmessage = () => { painted = performance.now() - start; };
 			channel.port2.postMessage(0);
@@ -29,6 +34,9 @@ const MEASURE = (selector: string, title: string) => `new Promise((done) => {
 	requestAnimationFrame(frame);
 })`;
 
+const UNREAD = "[data-wow-sidebar-unread-switch]";
+const UNREAD_SHOWN = `document.querySelectorAll("[data-wow-sidebar-seen] [data-wow-sidebar-unread-item]").length === 75`;
+
 const median = (values: readonly number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
 it("switches at once with 300 sessions in 40 projects", { skip: BROWSER_SKIP, timeout: 240_000 }, async (t) => {
@@ -39,7 +47,16 @@ it("switches at once with 300 sessions in 40 projects", { skip: BROWSER_SKIP, ti
 		const projects: WorkspaceId[] = [];
 		for (let i = 0; i < 36; i++) projects.push(await w.project(`Garden plot ${i + 1}`, teams[i % 4]));
 		const places = [...teams, ...projects];
-		for (let i = 0; i < 300; i++) await w.session(places[i % 40] as WorkspaceId, `Watering plan ${i + 1}`);
+		const sessions: WorkspaceId[] = [];
+		for (let i = 0; i < 300; i++)
+			sessions.push(await w.session(places[i % 40] as WorkspaceId, `Watering plan ${i + 1}`));
+		// Every third project a category, and unread sessions in many of them.
+		await w.look(
+			places
+				.filter((_, i) => i % 3 === 0)
+				.map((workspace, i) => ({ workspace, icon: storedIcon(ICON_NAMES[i] ?? "star"), color: "blue" })),
+		);
+		for (const session of sessions.filter((_, i) => i % 4 === 0)) await w.unread(session, true);
 		await w.pin([...teams, ...projects.slice(0, 4)]);
 		await w.open(APP);
 		await w.wait(`document.querySelectorAll("[data-wow-sidebar-pin]").length === 8`);
@@ -51,7 +68,7 @@ it("switches at once with 300 sessions in 40 projects", { skip: BROWSER_SKIP, ti
 			);
 			await w.wait(`${NAMES}.length >= ${i === 0 ? 70 : 340}`);
 		}
-		await w.wait(`document.querySelectorAll("[data-wow-sidebar-view]").length === 9`);
+		await w.wait(`document.querySelectorAll("[data-wow-sidebar-view]").length === 10`);
 		await new Promise((done) => setTimeout(done, 1500));
 		const all = `${ROW} [aria-label='All projects']`;
 		for (const [name, rate, limit] of [
@@ -60,7 +77,7 @@ it("switches at once with 300 sessions in 40 projects", { skip: BROWSER_SKIP, ti
 			["CPU 6 times slower", 6, 900],
 		] as const) {
 			await w.browser.call("Emulation.setCPUThrottlingRate", { rate });
-			const runs: Record<string, Run[]> = { "to a pin": [], "to all": [] };
+			const runs: Record<string, Run[]> = { "to a pin": [], "to all": [], "to unread": [] };
 			for (let i = 0; i < 8; i++) {
 				const at = i % 4;
 				runs["to a pin"]?.push(
@@ -68,6 +85,10 @@ it("switches at once with 300 sessions in 40 projects", { skip: BROWSER_SKIP, ti
 				);
 				await new Promise((done) => setTimeout(done, 300));
 				runs["to all"]?.push(await w.browser.evaluate<Run>(MEASURE(all, "")));
+				await new Promise((done) => setTimeout(done, 300));
+				runs["to unread"]?.push(await w.browser.evaluate<Run>(MEASURE(UNREAD, "", UNREAD_SHOWN)));
+				await new Promise((done) => setTimeout(done, 300));
+				await w.browser.evaluate(MEASURE(all, ""));
 				await new Promise((done) => setTimeout(done, 300));
 			}
 			for (const [way, each] of Object.entries(runs)) {

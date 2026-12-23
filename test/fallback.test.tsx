@@ -4,9 +4,8 @@ import { afterEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, Pi } from "@earendil-works/pi-roam/v1";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
-import type { RailFootModel, RailModel } from "@earendil-works/pi-roam/v1/web/coding";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { railAround } from "../rail.tsx";
-import { footAround } from "../switcher.tsx";
 
 const PI = ids.workspace("00000000-0000-4000-8000-000000000001");
 
@@ -53,14 +52,7 @@ it("shows Pi Roam's own sidebar when drawing the plugin's fails", async () => {
 it("shows the whole tree and no row while the server part isn't there", async () => {
 	await open();
 	const Rail = railAround(() => <p>the tree</p>);
-	const Foot = footAround(() => <p>the foot</p>);
-	page.render(
-		<>
-			<Rail model={model(loading)} />
-			<Foot model={{ frame: { kind: "sidebar", collapsed: false } } as RailFootModel} />
-		</>,
-	);
+	page.render(<Rail model={model(loading)} />);
 	await page.screen.findByText("the tree");
-	await page.screen.findByText("the foot");
 	assert.equal(document.querySelector("[data-wow-sidebar-row]"), null);
 });

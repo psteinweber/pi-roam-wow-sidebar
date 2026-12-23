@@ -1,6 +1,7 @@
 Wow Sidebar is under the MIT License, see LICENSE.
 
-One file is not: material-symbols.tsx holds outlines of Material Symbols Outlined, artwork from Google.
+Two files are not: material-symbols.tsx and library/icons.txt hold outlines of Material Symbols Outlined, artwork
+from Google.
 https://github.com/google/material-design-icons
 Copyright Google LLC. Licensed under the Apache License, Version 2.0, see licenses/Apache-2.0.txt.
 
@@ -19,4 +20,5 @@ https://github.com/earendil-works/elanor), whose own notice says:
     axes, and LICENSE for the license text.
 
 The revision named there is 50f0603134ce7b70b2d71b686cc13e8b57ccb74c (weight 400, fill 0, grade 0, optical size 20).
-Here too the outlines are unchanged; only the component around them is the plugin's own.
+Here too the outlines are unchanged; the page shows them scaled and centred. The component around them, and the names and search words beside them in
+library/icons.txt, are the plugin's own.

@@ -13,7 +13,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { CommandGroup, CommandItem, useCommandMenuQuery } from "@earendil-works/pi-roam/v1/web/commands";
 import { messages } from "./messages.ts";
-import type { View } from "./pin-list.ts";
+import { UNREAD, type View } from "./pin-list.ts";
 import type { ShownPin } from "./pins.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
 
@@ -50,12 +50,11 @@ type Props = {
 
 export function SwitchCommands(props: Props) {
 	const { pins, view, choose } = props;
-	const views: readonly View[] = [null, ...pins.map(({ workspace }) => workspace)];
+	const views: readonly View[] = [null, UNREAD, ...pins.map(({ workspace }) => workspace)];
 	const step = (by: number) => () => choose(views.at((views.indexOf(view) + by) % views.length) ?? null);
-	const some = pins.length > 0;
-	useCommand(Switch, some ? () => ({ page: <SwitchPage {...props} /> }) : undefined);
-	useCommand(Next, some ? step(1) : undefined);
-	useCommand(Previous, some ? step(-1) : undefined);
+	useCommand(Switch, () => ({ page: <SwitchPage {...props} /> }));
+	useCommand(Next, step(1));
+	useCommand(Previous, step(-1));
 	return null;
 }
 
@@ -64,6 +63,7 @@ function SwitchPage({ pins, view, choose }: Props) {
 	const query = useCommandMenuQuery();
 	const all: readonly { readonly to: View; readonly name: string }[] = [
 		{ to: null, name: t("all") },
+		{ to: UNREAD, name: t("unreadView") },
 		...pins.map(({ workspace, name }) => ({ to: workspace, name })),
 	];
 	return (

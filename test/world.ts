@@ -25,7 +25,9 @@ import {
 	thingsStore,
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
-import { type Pin, Pins } from "../own.ts";
+import { type IconName, storedIcon } from "../icons.ts";
+import type { Color } from "../looks.ts";
+import { Looks, Mutes, type Pin, Pins, type StoredLook, type StoredMute } from "../own.ts";
 import { pluginCopy } from "./plugin-copy.ts";
 
 export type World = Awaited<ReturnType<typeof world>>;
@@ -66,6 +68,12 @@ export async function world(options: Partial<OpenPageOptions> & { readonly plugi
 			const { value } = await until(mine.current, ({ version }) => version > 0, within("the pins", ctx));
 			return value as readonly Pin[];
 		});
+	const looksOf = (who: PagePerson = me) =>
+		as(who, async (ctx) => {
+			const mine = await ctx.get(MyPreferences, { key: Looks.name });
+			const { value } = await until(mine.current, ({ version }) => version > 0, within("the looks", ctx));
+			return value as readonly StoredLook[];
+		});
 	const frame = async (name: string, width?: number) => {
 		const [w, h] = await browser.evaluate<[number, number]>("[innerWidth, innerHeight]");
 		const clip = { x: 0, y: 0, width: width ?? w, height: h, scale: 2 };
@@ -81,6 +89,23 @@ export async function world(options: Partial<OpenPageOptions> & { readonly plugi
 		session: (workspace: WorkspaceId, name: string) => make(SessionWorkspace, workspace, name),
 		as,
 		pinsOf,
+		looksOf,
+		mutesOf: (who: PagePerson = me) =>
+			as(who, async (ctx) => {
+				const mine = await ctx.get(MyPreferences, { key: Mutes.name });
+				const { value } = await until(mine.current, ({ version }) => version > 0, within("the mutes", ctx));
+				return value as readonly StoredMute[];
+			}),
+		mute: (mutes: readonly StoredMute[], who: PagePerson = me) =>
+			as(who, async (ctx) => {
+				const value = [...mutes];
+				await (await ctx.get(MyPreferences, { key: Mutes.name })).set({ version: Mutes.version, value }, ctx);
+			}),
+		look: (looks: readonly StoredLook[], who: PagePerson = me) =>
+			as(who, async (ctx) => {
+				const value = [...looks];
+				await (await ctx.get(MyPreferences, { key: Looks.name })).set({ version: Looks.version, value }, ctx);
+			}),
 		me,
 		pin: (pins: readonly (WorkspaceId | Pin)[], who: PagePerson = me) =>
 			as(who, async (ctx) => {
@@ -88,8 +113,7 @@ export async function world(options: Partial<OpenPageOptions> & { readonly plugi
 				await (await ctx.get(MyPreferences, { key: Pins.name })).set({ version: Pins.version, value }, ctx);
 			}),
 		/** The session has an answer its reader hasn't seen, or has. */
-		unread: async (session: WorkspaceId, is: boolean, who: PagePerson = me) => {
-			const at = Date.now();
+		unread: async (session: WorkspaceId, is: boolean, who: PagePerson = me, at = Date.now()) => {
 			await store.setFacts(
 				{
 					row: session,
@@ -195,3 +219,118 @@ export async function gardenAndBakery(w: World) {
 	};
 	return { bakery, club, events, fair, members, session };
 }
+
+/** An invented small company, some of its places with an icon. */
+export async function company(w: World) {
+	const by = new Map<string, WorkspaceId>();
+	const at = (name: string): WorkspaceId => {
+		const workspace = by.get(name);
+		if (workspace === undefined) throw new Error(`no ${name}`);
+		return workspace;
+	};
+	const tree = {
+		Marketing: ["Photos for the new menu", "Loyalty card design"],
+		Events: ["Plan the summer party"],
+		Kitchen: ["Sourdough test bake"],
+		Finance: ["Yearly budget"],
+		"Office Move": ["Compare moving companies"],
+		Shop: ["Opening hours page"],
+		People: ["Job ad for a baker"],
+		Suppliers: ["Compare flour prices"],
+	};
+	for (const [name, sessions] of Object.entries(tree)) {
+		by.set(name, await w.project(name));
+		for (const session of sessions) by.set(session, await w.session(at(name), session));
+	}
+	const icons = [
+		["Marketing", "marketing", "pink"],
+		["Events", "calendar", "purple"],
+		["Kitchen", "food", "orange"],
+		["Shop", "shop", "green"],
+	] as const;
+	await w.pin(icons.map(([name, icon]) => ({ workspace: at(name), icon: storedIcon(icon) })));
+	await w.look(icons.map(([name, icon, color]) => ({ workspace: at(name), icon: storedIcon(icon), color })));
+	return { at, text: Object.keys(tree) };
+}
+
+type Tree = { readonly [name: string]: Tree | number | "unread" };
+
+/** An invented tree with everything in it: a number is a session so many minutes old, `+` a place to unfold. */
+export const TREE: Tree = {
+	"+Events": {
+		"Plan the summer party": 12,
+		"+Spring Fair": {
+			"Collect ideas for the stalls": 95,
+			"+Permits": { "Letter to the city": 200, "Noise rules": 2900 },
+		},
+		"Winter Market": {},
+	},
+	"+Kitchen": {
+		"Oven maintenance plan": 1500,
+		"+Recipes": { "Sourdough test bake": 35, "+Cakes": { "Lemon tart": 400 } },
+		Suppliers: { "Compare flour prices": "unread", "Order boxes": 6000 },
+	},
+	"+Marketing": {
+		"Photos for the new menu": 50,
+		"+Campaigns": {
+			"+Autumn tasting week with the neighbourhood": { "Write the invitation for all partners": 70 },
+			"Loyalty card": { "Card design": 9000 },
+		},
+		"+Newsletter": { "December issue": "unread", "Clean up the address list": 1700 },
+	},
+	"+Office Move": { "Compare moving companies": 130, "+Floor plans": {}, Keys: { "Who has a key": 5000 } },
+	People: { "Job ad for a baker": "unread" },
+	Shop: { "Opening hours page": 25 },
+};
+
+export async function planted(w: World, tree: Tree = TREE) {
+	const by = new Map<string, WorkspaceId>();
+	const open: WorkspaceId[] = [];
+	const at = (name: string): WorkspaceId => {
+		const workspace = by.get(name);
+		if (workspace === undefined) throw new Error(`no ${name}`);
+		return workspace;
+	};
+	const make = async (below: Tree, workspace: WorkspaceId) => {
+		for (const [key, what] of Object.entries(below)) {
+			const name = key.replace("+", "");
+			const made = await (typeof what === "object" ? w.project(name, workspace) : w.session(workspace, name));
+			by.set(name, made);
+			if (typeof what === "object") {
+				if (key !== name) open.push(made);
+				await make(what, made);
+			} else if (what === "unread") await w.unread(made, true);
+			else await w.unread(made, false, w.me, Date.now() - what * 60_000);
+		}
+	};
+	await make(tree, w.pi);
+	return {
+		at,
+		/** Unfolds the ones to unfold, in the view that shows. */
+		unfold: async () => {
+			for (const place of open) {
+				const fold = `document.querySelector('[data-wow-sidebar-seen] :is([data-coding-fold="${place}"], [data-wow-sidebar-fold="${place}"])')`;
+				await w.wait(`${fold} !== null`);
+				await w.browser.evaluate(`${fold}.getAttribute("aria-expanded") === "false" && ${fold}.click()`);
+			}
+		},
+		icons: async (icons: readonly (readonly [name: string, icon: IconName, color?: Color])[]) => {
+			await w.look(
+				icons.map(([name, icon, color]) => ({
+					workspace: at(name),
+					icon: storedIcon(icon),
+					...(color === undefined ? {} : { color }),
+				})),
+			);
+		},
+	};
+}
+
+export const TREE_ICONS = [
+	["Events", "calendar", "purple"],
+	["Kitchen", "food", "orange"],
+	["Marketing", "marketing", "pink"],
+	["Newsletter", "writing", "blue"],
+	["People", "people"],
+	["Shop", "shop", "green"],
+] as const;

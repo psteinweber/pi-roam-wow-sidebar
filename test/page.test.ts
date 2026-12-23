@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { ControlPlugins } from "@earendil-works/pi-roam/v1/control";
 import { BROWSER_SKIP, DESKTOP, owner, type PagePerson, PHONE, person } from "@earendil-works/pi-roam/v1/testing";
-import { ICON_NAMES, storedIcon } from "../icons.ts";
+import { storedIcon } from "../icons.ts";
 import { APP, gardenAndBakery, NAMES, pinButton, ROW, TITLE, type World, world } from "./world.ts";
 
 const CTRL = 2;
@@ -28,6 +28,8 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 	after(() => w?.end());
 	beforeEach(async () => {
 		await w.pin([]);
+		await w.look([]);
+		await w.mute([]);
 		await w.open(APP);
 		await w.wait(`document.querySelector("${ROW}") !== null`);
 	});
@@ -49,7 +51,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 
 	it("invites to pin, pins from the list and goes there", async () => {
 		await w.shows(TREE);
-		await w.click(`${ROW} button`);
+		await w.click(`${ROW} button:last-child`);
 		await w.wait(`document.activeElement.placeholder === "Search projects"`);
 		// The popover grows a little while it opens.
 		await new Promise((done) => setTimeout(done, 500));
@@ -64,7 +66,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.shows([...TREE]);
 	});
 
-	it("pins, changes the icon and unpins from a project's own menu", async () => {
+	it("pins, chooses an icon and unpins from a project's own menu", async () => {
 		await w.click(`[data-coding-row="${g.club}"]`, "right");
 		const item = (words: string) =>
 			`[...document.querySelectorAll("[role=menuitem]")].find((i) => i.textContent === "${words}")`;
@@ -72,8 +74,8 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.browser.evaluate(`${item("Pin to sidebar")}.click()`);
 		await w.wait(`${ORDER} === "${g.club}"`);
 		await w.click(`[data-coding-row="${g.club}"]`, "right");
-		await w.wait(item("Change sidebar icon"));
-		await w.browser.evaluate(`${item("Change sidebar icon")}.click()`);
+		await w.wait(item("Choose icon"));
+		await w.browser.evaluate(`${item("Choose icon")}.click()`);
 		await w.wait(`document.querySelector("[data-wow-sidebar-icons]") !== null`);
 		await w.browser.type("[data-wow-sidebar-icons] input", "🦔");
 		await w.wait(`document.querySelector('${pinButton(g.club)}').textContent === "🦔"`);
@@ -86,58 +88,230 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		assert.deepEqual(await w.pinsOf(), []);
 	});
 
-	it("offers line icons by name, walks them by keyboard, and draws them like Pi Roam's own", async () => {
+	const pick = async (workspace: string) => {
+		await w.click(pinButton(workspace), "right");
+		await w.wait(`document.querySelector("[role=menuitem]") !== null`);
+		await w.click("[role=menuitem]");
+		await w.wait(`document.activeElement.closest("[data-wow-sidebar-icons]") !== null`);
+		await w.wait(`document.querySelectorAll("[data-wow-sidebar-icons] section").length > 5`);
+	};
+	const focused = `document.activeElement.getAttribute("aria-label")`;
+	const closed = `document.querySelector("[data-wow-sidebar-icons]") === null`;
+	const menu = async (workspace: string, words: string) => {
+		const item = `[...document.querySelectorAll("[role=menuitem]")].find((i) => i.textContent === "${words}")`;
+		// Not an item of the menu before it, which still fades out.
+		await w.wait(`document.querySelector("[role=menuitem]") === null`);
+		await w.click(`[data-wow-sidebar-seen] [data-coding-row="${workspace}"]`, "right");
+		await w.wait(item);
+		await w.browser.evaluate(`${item}.click()`);
+	};
+	const placeIcon = (workspace: string) =>
+		`document.querySelector('[data-wow-sidebar-seen] [data-coding-fold="${workspace}"] [data-wow-sidebar-place]')`;
+
+	it("offers icons by group, walks them by keyboard, and draws them like Pi Roam's own", async () => {
 		await w.pin([g.bakery, { workspace: g.club, icon: "🌻" }]);
 		await w.wait(`document.querySelector('${pinButton(g.club)}')?.textContent === "🌻"`);
-		const pick = async (workspace: string) => {
-			await w.click(pinButton(workspace), "right");
-			await w.wait(`document.querySelector("[role=menuitem]") !== null`);
-			await w.click("[role=menuitem]");
-			await w.wait(`document.activeElement.closest("[data-wow-sidebar-icons]") !== null`);
-		};
-		const focused = `document.activeElement.getAttribute("aria-label")`;
 		const pressed = `[...document.querySelectorAll("[data-wow-sidebar-icons] [aria-pressed=true]")].map((b) => b.ariaLabel).join()`;
 		await pick(g.bakery);
-		assert.equal(await w.browser.evaluate(focused), "First letter");
-		assert.equal(await w.browser.evaluate(pressed), "First letter");
-		assert.equal(
-			await w.browser.evaluate(
-				`document.querySelectorAll("[data-wow-sidebar-icons] button[aria-label] > svg").length`,
-			),
-			ICON_NAMES.length,
+		assert.equal(await w.browser.evaluate(focused), "Search icons or type an emoji");
+		assert.equal(await w.browser.evaluate(pressed), "No colour,First letter");
+		assert.ok(
+			await w.browser.evaluate(`document.querySelectorAll("[data-wow-sidebar-icons] section svg").length > 550`),
 		);
 		await w.press("ArrowDown", "ArrowDown", 40);
+		assert.equal(await w.browser.evaluate(focused), "First letter");
+		await w.press("ArrowDown", "ArrowDown", 40);
+		assert.equal(await w.browser.evaluate(focused), "Product");
+		for (let i = 0; i < 2; i++) await w.press("ArrowLeft", "ArrowLeft", 37);
 		assert.equal(await w.browser.evaluate(focused), "Legal");
-		for (let i = 0; i < 3; i++) await w.press("ArrowLeft", "ArrowLeft", 37);
-		assert.equal(await w.browser.evaluate(focused), "Shop");
 		await w.browser.enter();
-		await w.wait(`document.querySelector("[data-wow-sidebar-icons]") === null`);
-		await w.wait(`document.querySelector('${pinButton(g.bakery)} > svg') !== null`);
-		// The emoji beside it is as it was.
+		await w.wait(closed);
+		await w.wait(`document.querySelector('${pinButton(g.bakery)} svg') !== null`);
+		// The emoji beside it is as it was, and one of the first icons is stored as ever.
 		assert.deepEqual(await w.pinsOf(), [
-			{ workspace: g.bakery, icon: storedIcon("shop") },
+			{ workspace: g.bakery, icon: storedIcon("legal") },
 			{ workspace: g.club, icon: "🌻" },
 		]);
 		const look = (selector: string) =>
 			w.browser.evaluate<unknown>(
-				`(() => { const svg = document.querySelector(${JSON.stringify(selector)}); const { width, height } = svg.getBoundingClientRect(); return [width, height, getComputedStyle(svg).color, getComputedStyle(svg).fill, svg.getAttribute("viewBox")]; })()`,
+				`(() => { const svg = document.querySelector(${JSON.stringify(selector)}); const { width, height } = svg.getBoundingClientRect(); return [width, height, getComputedStyle(svg).color, getComputedStyle(svg).fill]; })()`,
 			);
-		const all = `${ROW} [aria-label='All projects'] > svg`;
+		const all = `${ROW} [aria-label='All projects'] svg`;
 		// Away from both, and with the other one pressed: both states look the same as the built-in icon's.
 		await w.browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 5 });
 		const on = await look(all);
-		const off = await look(`${pinButton(g.bakery)} > svg`);
+		const off = await look(`${pinButton(g.bakery)} svg`);
 		assert.notDeepEqual(on, off);
 		await w.browser.evaluate(`document.querySelector('${pinButton(g.bakery)}').click()`);
 		await w.shows(BAKERY, "Bakery Website");
-		assert.deepEqual(await look(`${pinButton(g.bakery)} > svg`), on);
+		assert.deepEqual(await look(`${pinButton(g.bakery)} svg`), on);
 		assert.deepEqual(await look(all), off);
 		await w.wait(`document.querySelector("[data-wow-sidebar-title] svg path") !== null`);
 		await pick(g.bakery);
-		assert.equal(await w.browser.evaluate(focused), "Shop");
-		assert.equal(await w.browser.evaluate(pressed), "Shop");
+		assert.equal(await w.browser.evaluate(pressed), "No colour,Legal,Legal");
 		await w.press("Escape", "Escape", 27);
-		await w.wait(`document.querySelector("[data-wow-sidebar-icons]") === null`);
+		await w.wait(closed);
+	});
+
+	it("draws every icon centred and about equally big, in even cells", async () => {
+		await pinned();
+		await pick(g.bakery);
+		// What each really covers, counted in pixels at eight times its size.
+		const inks = await w.browser.evaluate<
+			{ name: string; width: number; height: number; x: number; y: number }[]
+		>(`(async () => {
+			const size = 192;
+			const canvas = document.createElement("canvas");
+			canvas.width = canvas.height = size;
+			const pen = canvas.getContext("2d", { willReadFrequently: true });
+			const seen = new Map();
+			for (const button of document.querySelectorAll("[data-wow-sidebar-icons] section button")) {
+				const svg = button.querySelector("[aria-hidden] > svg[viewBox]");
+				if (svg === null || seen.has(button.title)) continue;
+				const [x, y, wide] = svg.getAttribute("viewBox").split(" ").map(Number);
+				pen.setTransform(1, 0, 0, 1, 0, 0);
+				pen.clearRect(0, 0, size, size);
+				pen.setTransform(size / wide, 0, 0, size / wide, (-x * size) / wide, (-y * size) / wide);
+				const path = new Path2D(svg.querySelector("path").getAttribute("d"));
+				pen.fill(path);
+				pen.lineJoin = "round";
+				pen.lineWidth = Number(svg.getAttribute("stroke-width"));
+				if (pen.lineWidth > 0 && svg.getAttribute("stroke-width") !== "0") pen.stroke(path);
+				const { data } = pen.getImageData(0, 0, size, size);
+				let [left, top, right, bottom] = [size, size, -1, -1];
+				for (let i = 3; i < data.length; i += 4) {
+					if (data[i] < 128) continue;
+					const [px, py] = [((i - 3) / 4) % size, Math.floor((i - 3) / 4 / size)];
+					[left, right, top, bottom] = [Math.min(left, px), Math.max(right, px), Math.min(top, py), Math.max(bottom, py)];
+				}
+				seen.set(button.title, { name: button.title, width: (right - left + 1) / 8, height: (bottom - top + 1) / 8, x: (left + right + 1) / 16, y: (top + bottom + 1) / 16 });
+			}
+			return [...seen.values()];
+		})()`);
+		assert.ok(inks.length >= 600, `${inks.length} icons`);
+		for (const { name, width, height, x, y } of inks) {
+			const seen = `${name}: ${width} x ${height} at ${x}, ${y}`;
+			assert.ok(Math.abs(x - 12) <= 0.3 && Math.abs(y - 12) <= 0.3, `not centred: ${seen}`);
+			const longer = Math.max(width, height);
+			// A small one stays a little smaller: its lines would get much thicker than the others'.
+			assert.ok(
+				longer >= (Math.min(width, height) < 10 ? 11 : 12.6) && longer <= 14.4,
+				`not the same size: ${seen}`,
+			);
+		}
+		await w.press("Escape", "Escape", 27);
+		await w.wait(closed);
+		const boxes = await w.browser.evaluate<number[][]>(
+			`[...document.querySelectorAll("${ROW} button")].map((b) => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })`,
+		);
+		for (const [x = 0, y, width, height] of boxes) {
+			assert.ok(Number.isInteger(x * 2) && Number.isInteger(y), `${x}, ${y}`);
+			assert.deepEqual([y, width, height], [boxes[0]?.[1], 35, 40]);
+		}
+		// The plus stands at the end.
+		const steps = boxes.slice(1, -1).map(([x = 0], i) => x - (boxes[i]?.[0] ?? 0));
+		assert.equal(new Set(steps).size, 1, steps.join());
+	});
+
+	it("finds icons by everyday words and colours them, and older versions keep a pin they can read", async () => {
+		await pinned();
+		await pick(g.bakery);
+		await w.browser.call("Input.insertText", { text: "Geld" });
+		await w.wait(`document.querySelector("[data-wow-sidebar-icons] h3") === null`);
+		const first = `document.querySelector("[data-wow-sidebar-icons] [title]").title`;
+		assert.equal(await w.browser.evaluate(first), "Finance");
+		await w.browser.evaluate(`document.querySelector("[data-wow-sidebar-icons] [aria-label=Green]").click()`);
+		await w.wait(`document.querySelector('${pinButton(g.bakery)} [data-wow-sidebar-color=green]') !== null`);
+		await w.browser.evaluate(`document.querySelector("[data-wow-sidebar-icons] input").focus()`);
+		await w.browser.enter();
+		await w.wait(closed);
+		await w.wait(`document.querySelector('${pinButton(g.bakery)} [data-wow-sidebar-color=green] svg') !== null`);
+		const drawn = await w.browser.evaluate<string[]>(
+			`[...document.querySelectorAll('${pinButton(g.bakery)} [data-wow-sidebar-color] svg, [data-wow-sidebar-seen] [data-coding-fold="${g.bakery}"] [data-wow-sidebar-place] svg')].map((svg) => getComputedStyle(svg).fill)`,
+		);
+		assert.deepEqual(drawn, ["oklch(0.49 0.12 148)", "oklch(0.49 0.12 148)"]);
+		// What 0.1.0 and the version after it read: strictly this shape.
+		assert.deepEqual((await w.pinsOf())[0], { workspace: g.bakery });
+		const [look] = await w.looksOf();
+		assert.deepEqual(
+			{ ...look, outline: undefined },
+			{
+				workspace: g.bakery,
+				icon: ":account-balance",
+				outline: undefined,
+				color: "green",
+			},
+		);
+		// Such a version sets an emoji: it wins, the colour stays.
+		await w.pin([{ workspace: g.bakery, icon: "🥐" }, g.club, g.fair]);
+		await w.wait(`document.querySelector('${pinButton(g.bakery)}').textContent === "🥐"`);
+		await w.click(pinButton(g.bakery));
+		await w.shows(BAKERY, "Bakery Website");
+		assert.deepEqual(w.browser.errors, []);
+	});
+
+	it("shows a chosen icon in the tree without a pin, keeps the fold, and keeps the icon after unpinning", async () => {
+		await w.shows(TREE);
+		await menu(g.club, "Choose icon");
+		await w.wait(`document.querySelector("[data-wow-sidebar-icons]") !== null`);
+		await w.wait(`document.querySelectorAll("[data-wow-sidebar-icons] section").length > 5`);
+		await w.browser.type("[data-wow-sidebar-icons] input", "Einstellung");
+		await w.wait(`document.querySelector("[data-wow-sidebar-icons] [title=Hiring]") !== null`);
+		await w.browser.evaluate(`document.querySelector("[data-wow-sidebar-icons] [title=Hiring]").click()`);
+		await w.wait(`${placeIcon(g.club)}?.querySelector("svg") != null`);
+		assert.equal(await w.browser.evaluate(`${placeIcon(g.bakery)}`), null);
+		assert.deepEqual(await w.pinsOf(), []);
+		// The fold is Pi Roam's: under the pointer its chevron takes the icon's place, and it unfolds.
+		await w.wait(closed);
+		await w.click(`[data-wow-sidebar-seen] [data-coding-fold="${g.club}"]`);
+		await w.shows([...TREE, ...CLUB]);
+		assert.equal(await w.browser.evaluate(`${placeIcon(g.club)}.checkVisibility()`), false);
+		await w.browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 5 });
+		await w.wait(`${placeIcon(g.club)}.checkVisibility()`);
+		await w.click(`[data-wow-sidebar-seen] [data-coding-fold="${g.club}"]`);
+		await w.shows(TREE);
+		await menu(g.club, "Pin to sidebar");
+		await w.wait(`document.querySelector('${pinButton(g.club)} svg') !== null`);
+		await menu(g.club, "Unpin from sidebar");
+		await w.wait(`${ORDER} === ""`);
+		assert.equal(await w.browser.evaluate(`${placeIcon(g.club)} !== null`), true);
+		// An icon that only the pin holds, from an older version, stays in the tree too.
+		await w.pin([{ workspace: g.bakery, icon: "🥐" }]);
+		await w.wait(`${placeIcon(g.bakery)}?.textContent === "🥐"`);
+		await menu(g.bakery, "Unpin from sidebar");
+		await w.wait(`${ORDER} === ""`);
+		assert.equal(await w.browser.evaluate(`${placeIcon(g.bakery)}?.textContent`), "🥐");
+		// And back to the folder.
+		await menu(g.bakery, "Choose icon");
+		await w.wait(`document.querySelector("[data-wow-sidebar-icons] [aria-label='No icon']") !== null`);
+		await w.browser.evaluate(`document.querySelector("[data-wow-sidebar-icons] [aria-label='No icon']").click()`);
+		await w.wait(`${placeIcon(g.bakery)} === null`);
+		assert.deepEqual(
+			(await w.looksOf()).map(({ workspace }) => workspace),
+			[g.club],
+		);
+		// Pi Roam remembers a fold made by hand: not for the next test.
+		await w.browser.evaluate(
+			`Object.keys(localStorage).filter((key) => key.includes("pi.coding")).forEach((key) => localStorage.removeItem(key))`,
+		);
+		assert.deepEqual(w.browser.errors, []);
+	});
+
+	it("offers the first icons when the library can't be loaded", async () => {
+		await pinned();
+		await w.browser.reload();
+		await w.wait(`document.querySelector('${pinButton(g.bakery)}') !== null`);
+		await w.browser.evaluate(
+			`void (window.fetch = ((real) => (url, ...rest) => String(url).includes("icons") ? Promise.reject(new Error("offline")) : real(url, ...rest))(window.fetch))`,
+		);
+		await w.click(pinButton(g.bakery), "right");
+		await w.wait(`document.querySelector("[role=menuitem]") !== null`);
+		await w.click("[role=menuitem]");
+		await w.wait(`document.querySelector("[data-wow-sidebar-icons] output") !== null`);
+		await w.browser.evaluate(`document.querySelector("[data-wow-sidebar-icons] [title=Growth]").click()`);
+		await w.wait(closed);
+		assert.deepEqual((await w.pinsOf())[0], { workspace: g.bakery, icon: storedIcon("growth") });
+		w.browser.errors.length = 0;
 	});
 
 	it("shows the letter for an icon it doesn't know, and keeps what is stored", async () => {
@@ -293,11 +467,12 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 	it("switches with the keyboard and in the command menu", async () => {
 		await pinned();
 		await key.next();
+		await w.wait(`document.querySelector("[data-wow-sidebar-seen] [data-wow-sidebar-unread-list]") !== null`);
+		await key.next();
 		await w.shows(BAKERY, "Bakery Website");
 		await key.next();
 		await w.shows(CLUB, "Garden Club");
-		await key.previous();
-		await key.previous();
+		for (let i = 0; i < 3; i++) await key.previous();
 		await w.shows(TREE);
 		await key.previous();
 		await w.shows(["Fair permit", "Posters"], "Spring Fair");

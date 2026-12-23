@@ -1,50 +1,49 @@
-// What stands for a pin: its line icon, emoji or letters. Its name is said beside it.
+// What stands for a place: its line icon, emoji or letters, in its colour. Its name is said beside it.
 
-import {
-	BoltIcon,
-	BuildIcon,
-	CalendarMonthIcon,
-	CodeIcon,
-	EditIcon,
-	ForumIcon,
-	GroupIcon,
-	HomeIcon,
-	MenuBookIcon,
-	PublicIcon,
-	SmartToyIcon,
-} from "@earendil-works/pi-roam/v1/web";
 import type { ComponentType } from "react";
 import { faceOf, type IconName } from "./icons.ts";
+import { colorOf, type Look } from "./looks.ts";
 import {
 	ApartmentIcon,
 	BalanceIcon,
+	BoltIcon,
 	BugReportIcon,
+	BuildIcon,
+	CalendarMonthIcon,
 	CampaignIcon,
 	CircleIcon,
+	CodeIcon,
 	CreditCardIcon,
 	DatabaseIcon,
 	DiamondIcon,
 	EcgHeartIcon,
+	EditIcon,
 	FlightIcon,
+	ForumIcon,
+	GroupIcon,
 	HandshakeIcon,
 	HeadsetMicIcon,
+	HomeIcon,
 	LightbulbIcon,
+	MenuBookIcon,
 	MovieIcon,
 	MusicNoteIcon,
+	Outline,
 	PaletteIcon,
 	PhotoCameraIcon,
 	PottedPlantIcon,
+	PublicIcon,
 	RestaurantIcon,
 	RocketLaunchIcon,
 	SchoolIcon,
 	ScienceIcon,
 	SellIcon,
+	SmartToyIcon,
 	StarIcon,
 	StorefrontIcon,
 	TargetIcon,
 	TrendingUpIcon,
 } from "./material-symbols.tsx";
-import type { ShownPin } from "./pins.ts";
 import styles from "./sidebar.module.css";
 
 const DRAWN: Readonly<Record<IconName, ComponentType>> = {
@@ -93,12 +92,24 @@ export function LineIcon({ name }: { readonly name: IconName }) {
 	return <Drawn />;
 }
 
-export function PinFace({ pin }: { readonly pin: Pick<ShownPin, "icon" | "letters"> }) {
-	const face = faceOf(pin.icon);
-	if (face.kind === "icon") return <LineIcon name={face.name} />;
+export function Face(props: { readonly look: Look | undefined; readonly letters: string }) {
+	const { look, letters } = props;
+	const face = faceOf(look?.icon, look?.outline);
 	return (
-		<span aria-hidden="true" className={styles[face.kind]}>
-			{face.kind === "emoji" ? face.emoji : pin.letters}
+		<span
+			aria-hidden="true"
+			className={`${styles.face} ${face.kind === "emoji" ? styles.emoji : face.kind === "letters" ? styles.letters : ""}`}
+			data-wow-sidebar-color={colorOf(look)}
+		>
+			{face.kind === "icon" ? (
+				<LineIcon name={face.name} />
+			) : face.kind === "outline" ? (
+				<Outline path={face.outline} />
+			) : face.kind === "emoji" ? (
+				face.emoji
+			) : (
+				letters
+			)}
 		</span>
 	);
 }

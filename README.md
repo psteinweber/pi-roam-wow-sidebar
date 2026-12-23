@@ -3,19 +3,43 @@
 Pin the projects you work in, and switch the sidebar of [Pi Roam](https://github.com/earendil-works/pi) between them with
 one press.
 
-<img src="docs/sidebar.png" alt="The sidebar showing only the project Garden Club, with a row of pinned projects at the bottom" width="303">
+<img src="docs/sidebar.png" alt="The sidebar showing only the project Garden Club, with a row of pinned projects below Search" width="303">
 
 - **Press an icon**, and the sidebar shows only that project. The first icon brings everything back.
 - **Press +** to pin a project, or a folder inside one.
 - **A dot** means something in there is unread.
 
-Your pins are on all your devices, and nobody else sees them.
+Your pins, icons and mutes are on all your devices, and nobody else sees them.
 
 ## Pick an icon
 
-A pin starts with its first letter. Right-click it to choose an icon, move it or unpin it.
+Every project and folder has **Choose icon** in its own menu. It shows the icon in the tree and, if it is pinned, in the row.
 
-<img src="docs/icons.png" alt="The icon picker above the row, with the first letter, 38 line icons and a field for an emoji" width="303">
+- **Search** over 600 icons by everyday words, in English or German: "money", "Geld", "hiring".
+- **Colours** help to tell them apart.
+- **Any emoji** works too: type it in the search.
+
+<img src="docs/icons.png" alt="The icon picker with a search field, ten colours and groups of icons" width="303">
+
+A pin without an icon shows its first letter. Right-click a pin to move it or unpin it.
+
+## A tree that is easy to read
+
+- **With an icon**, a project or folder is a category: a soft tile in its colour, a bold name, some air around it.
+- **Without one** it is a plain level with a small chevron.
+- **A dot** on a closed one means something in it is unread. A pale one is empty.
+
+<img src="docs/tree.png" alt="The whole tree: categories with coloured tiles, plain levels with chevrons, and sessions" width="304">
+
+## Unread, and Mute
+
+The second icon shows every unread session as one list, however deep it is, the newest first. What you open from there stays
+in the list until you leave it.
+
+<img src="docs/unread.png" alt="The Unread view: three sessions, each with the project it is in" width="304">
+
+**Mute** is in the menu of every session, project and folder. It has no unread dot then and isn't in this list, with
+everything in it; you can unmute a single session in it. Nothing else changes: your Inbox, alerts and search work as before.
 
 ## In the dark
 
@@ -35,7 +59,7 @@ Add this source on Pi Roam's Plugins page:
 git:github.com/psteinweber/pi-roam-wow-sidebar
 ```
 
-To undo it, turn it off there. The normal sidebar is back, and your pins are kept.
+To undo it, turn it off there. The normal sidebar is back, and your pins, icons and mutes are kept.
 
 ## Before you install
 

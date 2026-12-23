@@ -5,7 +5,7 @@ import { nul, union, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { plugin, slotOf, useHost, useMe, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type Detour, detourTo, type View } from "./pin-list.ts";
+import { type Detour, detourTo, UNREAD, type View } from "./pin-list.ts";
 import { type MyPins, usePins } from "./pins.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
 
@@ -17,11 +17,13 @@ const Chosen = page.pageSlot<View>("chosen", {
 });
 const Detoured = page.pageSlot<Detour | undefined>("detour", { initial: undefined });
 
-/** Where Pi Roam's sidebar starts, told by the rail to the row below it. */
-export const Root = page.pageSlot<WorkspaceId | undefined>("root", { initial: undefined });
-
-/** The pin whose icon the person is choosing. */
-export const Picking = page.pageSlot<WorkspaceId | undefined>("picking", { initial: undefined });
+/** The place whose icon the person is choosing, and where they asked for it. */
+export type PickingFor = {
+	readonly workspace: WorkspaceId;
+	readonly name: string;
+	readonly from: "row" | "tree";
+};
+export const Picking = page.pageSlot<PickingFor | undefined>("picking-for", { initial: undefined });
 
 export type Switcher = MyPins & {
 	/** Whether the page went to `view` by itself. */
@@ -34,7 +36,7 @@ export type Switcher = MyPins & {
 /** How long the sidebar may wait for the remembered pin before it shows the whole tree. */
 const PATIENCE_MS = 2_000;
 
-export function useSwitcher(root: WorkspaceId | undefined): Switcher {
+export function useSwitcher(root: WorkspaceId): Switcher {
 	const host = useHost();
 	const pins = usePins(root);
 	const [chosen] = usePageSlot(Chosen);
@@ -42,7 +44,7 @@ export function useSwitcher(root: WorkspaceId | undefined): Switcher {
 	// What this device remembers can be read once the page knows its person.
 	const known = useMe() !== undefined;
 	const wanted = detour === undefined ? chosen : detour.view;
-	const found = wanted === null || pins.shown.some(({ workspace }) => workspace === wanted);
+	const found = wanted === null || wanted === UNREAD || pins.shown.some(({ workspace }) => workspace === wanted);
 	const detoured = detour !== undefined;
 	const waits = !known || (!found && pins.state === "loading");
 	const late = useLate(waits);
@@ -60,7 +62,7 @@ export function useSwitcher(root: WorkspaceId | undefined): Switcher {
 		if (settled !== undefined) last.current = settled;
 	}, [settled]);
 	const before = last.current;
-	const stays = before === null || pins.shown.some(({ workspace }) => workspace === before);
+	const stays = before === null || before === UNREAD || pins.shown.some(({ workspace }) => workspace === before);
 	const view = settled === undefined && stays ? before : settled;
 	return useMemo(() => ({ ...pins, view, detoured, choose }), [pins, view, detoured, choose]);
 }
@@ -81,13 +83,20 @@ export function useFollowPage({ shown, state, ids, choose }: Switcher): void {
 		const detour = slotOf(host, Detoured);
 		const pins = shown.map(({ workspace }) => workspace);
 		const chosen = slotOf(host, Chosen).read();
-		detour.set(detourTo(path, chosen !== null && pins.includes(chosen) ? chosen : null, detour.read(), pins));
+		detour.set(
+			detourTo(
+				path,
+				chosen === UNREAD || (chosen !== null && pins.includes(chosen)) ? chosen : null,
+				detour.read(),
+				pins,
+			),
+		);
 	}, [path, at, known, state, shown, host]);
 	useLayoutEffect(() => {
 		if (!known || state !== "ready") return;
 		const chosen = slotOf(host, Chosen).read();
 		// Unpinned: pinning it again later is no reason to go there.
-		if (chosen !== null && !ids.has(chosen)) choose(null);
+		if (chosen !== null && chosen !== UNREAD && !ids.has(chosen)) choose(null);
 	}, [known, state, ids, choose, host]);
 }
 

@@ -1,0 +1,160 @@
+/*
+ * The tree: categories (places with an icon of their own), levels (all others) and sessions, told apart by spacing and
+ * type alone.
+ *
+ * Pi Roam's rows are found by their data attributes. If those change one day, a rule here fits nothing, and that part
+ * looks as Pi Roam draws it. No rule hides a row or makes one unusable.
+ *
+ * One grid for all, Pi Roam's own: 20px for what leads a row, on the centre line of New and Search, 8px, then the name.
+ * What is in a place starts where its name does.
+ */
+/* A level's fold at rest is the chevron that Pi Roam shows under the pointer. */
+.level {
+	display: inline-flex;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.level > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.level > svg:first-child {
+	opacity: 0.75;
+}
+
+.level[data-folded] > svg:first-child {
+	rotate: -90deg;
+}
+
+.tree .level > svg:last-child,
+:not(.tree *) > .level > svg:first-child {
+	display: none;
+}
+
+.tile {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 24px;
+	block-size: 24px;
+	/* A little bigger than the column it stands in, and in its middle. */
+	margin: -2px;
+	border-radius: 6px;
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.tile[data-wow-sidebar-color] {
+	background: color-mix(in oklab, var(--wow-sidebar-tint) 15%, transparent);
+}
+
+.tile > span {
+	font-size: 0.875rem;
+}
+
+.end {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-inline-size: 1.25rem;
+	min-block-size: 1.25rem;
+}
+
+/* Quieter than a dot: it only reminds. */
+.bell {
+	display: inline-flex;
+	flex: none;
+	margin-inline-end: 4px;
+	color: var(--semantic-color-icon-secondary);
+	opacity: 0.7;
+	vertical-align: -3px;
+}
+
+.bell > svg {
+	block-size: 14px;
+	inline-size: 14px;
+}
+
+/* In the middle of the column of ⋯ and of the sessions' own dots. */
+.dot {
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	margin-inline: 0.375rem;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-icon-information);
+}
+
+.fold {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.fold > svg {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	opacity: 0.75;
+}
+
+.fold[data-folded] > svg {
+	rotate: -90deg;
+}
+
+button.fold {
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	margin-inline-end: -0.625rem;
+	cursor: pointer;
+}
+
+button.fold:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+/* In a pin's own view everything is in the place that its title names. */
+.tree {
+	--from: var(--rail-row-start);
+}
+
+.tree
+	[data-wow-sidebar-view]:not([data-wow-sidebar-view="all"])
+	[data-coding-places]
+	[data-coding-level]:not([data-coding-level] *) {
+	--rail-row-start: calc(var(--from, 1.25rem) + 1.75rem);
+}
+
+.tree [data-coding-item-of="session"] [data-coding-row-name],
+.tree [data-wow-sidebar-is="category"] > :first-child [data-coding-row-name] {
+	color: var(--semantic-color-text-primary);
+}
+
+.tree [data-wow-sidebar-is="category"] > :first-child [data-coding-row-name] {
+	font-weight: 600;
+}
+
+/* Air above a category and after it: a little between closed ones, more around what is open. */
+.tree [data-coding-item] + [data-wow-sidebar-is="category"],
+.tree [data-wow-sidebar-is="category"][data-wow-sidebar-open] + [data-coding-item] {
+	margin-block-start: 16px;
+}
+
+.tree [data-wow-sidebar-is]:not([data-wow-sidebar-open]) + [data-wow-sidebar-is="category"] {
+	margin-block-start: 6px;
+}
+
+/* Nothing in there: still readable, and as clear as the others once it is pointed at. */
+.tree [data-wow-sidebar-empty] > :first-child:not(:hover, :focus-within) :is([data-coding-row-name], .tile, .level) {
+	opacity: 0.6;
+}

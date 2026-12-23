@@ -9,56 +9,30 @@ import {
 	RailRowView,
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { Activity, createContext, useContext, useMemo, useSyncExternalStore } from "react";
-import { PinFace } from "./pin-face.tsx";
 import type { ShownPin } from "./pins.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
+import { ROW } from "./row-place.tsx";
 import styles from "./sidebar.module.css";
+import { SightOfView } from "./sight.ts";
+import { Bell, Tile } from "./tree-look.tsx";
 
 export const PinOfView = createContext<ShownPin | undefined>(undefined);
 
-/**
- * Whether the view around is the one that is seen. Not the answer itself: a context that changes makes React walk
- * through every row below.
- */
-export class Sight {
-	#seen: boolean;
-	readonly #listeners = new Set<() => void>();
-
-	constructor(seen: boolean) {
-		this.#seen = seen;
-	}
-
-	readonly read = () => this.#seen;
-
-	readonly subscribe = (changed: () => void) => {
-		this.#listeners.add(changed);
-		return () => this.#listeners.delete(changed);
-	};
-
-	set(seen: boolean): void {
-		if (seen === this.#seen) return;
-		this.#seen = seen;
-		for (const changed of this.#listeners) changed();
-	}
-}
-
-export const SightOfView = createContext(new Sight(true));
-
-/** The tree's own section, by Pi Roam's documented name. */
-const TREE = "pi.coding.places";
+/** The tree's own section, by Pi Roam's documented name, and the plugin's list of what is unread. */
+const AWAKE: readonly string[] = ["pi.coding.places", wowSidebarPlugin.id("unread")];
 
 type Section = CodingRailSection["component"];
 const wrapped = new WeakMap<Section, Section>();
 
 /**
- * `model` with every section but the tree at rest while its view is out of sight: there is one of each per view, and
- * some tell the page what they show. The tree says nothing, and staying awake is what makes a switch fast.
+ * `model` with every section but the lists at rest while its view is out of sight: there is one of each per view, and
+ * some tell the page what they show. The lists say nothing, and staying awake is what makes a switch fast.
  */
 export function whileSeen(model: RailModel): RailModel {
 	return {
 		...model,
 		sections: model.sections.map((section) =>
-			section.part === TREE ? section : { ...section, component: restingOf(section.component) },
+			AWAKE.includes(section.part) ? section : { ...section, component: restingOf(section.component) },
 		),
 	};
 }
@@ -91,6 +65,11 @@ export function modelAt(model: RailModel, workspace: WorkspaceId, path: readonly
 	return { ...model, root: workspace, rootPath: path, sections: [TITLE, ...model.sections] };
 }
 
+/** `model` with the row of icons below its actions. */
+export function modelWithRow(model: RailModel): RailModel {
+	return { ...model, sections: [ROW, ...model.sections] };
+}
+
 /** `model` with its actions alone, while it isn't known yet what to show below them. */
 export function modelWithoutTree(model: RailModel): RailModel {
 	return { ...model, sections: model.sections.filter(({ slot }) => slot === "header") };
@@ -103,7 +82,12 @@ function Title({ model }: { readonly model: RailModel }) {
 	const open = useMemo<RailModel>(
 		() => ({
 			...model,
-			look: (each) => ({ ...model.look(each), lead: "icon", icon: { kind: "row", component: Face } }),
+			look: (each) => ({
+				...model.look(each),
+				line: Bell,
+				lead: "icon",
+				icon: { kind: "row", component: TitleFace },
+			}),
 			state: { ...model.state, useOpening: () => "person" },
 		}),
 		[model],
@@ -116,9 +100,10 @@ function Title({ model }: { readonly model: RailModel }) {
 	);
 }
 
-function Face() {
+function TitleFace() {
 	const pin = useContext(PinOfView);
-	return pin === undefined ? null : <PinFace pin={pin} />;
+	if (pin === undefined) return null;
+	return <Tile letters={pin.letters} look={pin.look} />;
 }
 
 function rowOf({ workspace, kind, name, path }: ShownPin): RailRow {

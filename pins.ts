@@ -1,12 +1,21 @@
-// The signed-in person's pins on the page: read live, with what the person may see of each, and changed at once.
+// The signed-in person's pins, looks and mutes on the page: read live, with what the person may see of each pin.
 
-import { type Context, invalid, Locate, NOT_ASKED, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
-import { plugin, slotOf, useHeld, useHeldEach, useHost, usePageSlot } from "@earendil-works/pi-roam/v1/web";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { type Context, Locate, NOT_ASKED, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { plugin, useHeldEach } from "@earendil-works/pi-roam/v1/web";
+import { useMemo } from "react";
 import { lettersOf } from "./icons.ts";
-import { type Pin, Pins } from "./own.ts";
-import type { PinEdit } from "./pin-list.ts";
+import { iconInPin, type Look, type Looks, looksOf, withLook } from "./looks.ts";
+import { type Mutes, mutesOf } from "./mutes.ts";
+import {
+	Looks as LooksPreference,
+	Mutes as MutesPreference,
+	type Pin,
+	Pins,
+	type StoredLook,
+	type StoredMute,
+} from "./own.ts";
+import { type Change, useOwnList } from "./own-list.ts";
+import { added, removed, withIcon } from "./pin-list.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
 
 /** A pin the person can see. */
@@ -16,85 +25,104 @@ export type ShownPin = {
 	readonly kind: string;
 	/** The ids from the top down to it. */
 	readonly path: readonly WorkspaceId[];
-	/** What the person chose, as it is stored: `faceOf` reads it. */
-	readonly icon: string | undefined;
-	/** What stands for it without one. */
+	readonly look: Look | undefined;
+	/** What stands for it without an icon. */
 	readonly letters: string;
 };
-
-export type ChangePins = (edit: PinEdit, context: Context) => Promise<void>;
 
 export type MyPins = {
 	/** `off`: Pi Roam doesn't keep pins now, for example because the plugin's server part isn't running. */
 	readonly state: "loading" | "ready" | "off";
 	readonly shown: readonly ShownPin[];
 	readonly ids: ReadonlySet<WorkspaceId>;
-	readonly change: ChangePins;
+	/** Of every place that has one, pinned or not. */
+	readonly looks: Looks;
+	/** Whether looks can be changed now. */
+	readonly canLook: boolean;
+	/** `undefined` while they load; empty when they can't be kept now. */
+	readonly mutes: Mutes | undefined;
+	/** `undefined` when they can't be changed now. */
+	readonly changeMutes: Change<StoredMute> | undefined;
+	readonly change: Change<Pin>;
+	readonly pin: (workspace: WorkspaceId, context: Context) => Promise<void>;
+	/** Its icon stays in the tree. */
+	readonly unpin: (workspace: WorkspaceId, context: Context) => Promise<void>;
+	readonly setLook: (workspace: WorkspaceId, look: Look, context: Context) => Promise<void>;
 };
 
-/** The pins as just changed, until the server has them. */
-const Pending = plugin(wowSidebarPlugin.name).pageSlot<readonly Pin[] | undefined>("pending", { initial: undefined });
+const page = plugin(wowSidebarPlugin.name);
+const PendingPins = page.pageSlot<readonly Pin[] | undefined>("pending", { initial: undefined });
+const PendingLooks = page.pageSlot<readonly StoredLook[] | undefined>("pending-looks", { initial: undefined });
 
-const CURRENT = ["current"] as const;
+const PendingMutes = page.pageSlot<readonly StoredMute[] | undefined>("pending-mutes", { initial: undefined });
+
 const LOCATED = ["located"] as const;
-const NONE: readonly Pin[] = [];
 
 /** The person's pins below `root`, the place the sidebar starts at. */
-export function usePins(root: WorkspaceId | undefined): MyPins {
-	const host = useHost();
-	const hold = useHeld(MyPreferences, { key: Pins.name }, CURRENT);
-	const held = hold.kind === "ready" ? hold.held : undefined;
-	const current = held?.data.current;
-	const [pending] = usePageSlot(Pending);
-	const stored = useMemo(
-		// Another version: the server part is off or older, and would refuse a write.
-		() => (current?.version === Pins.version ? readPreferenceValue(Pins, current) : undefined),
-		[current],
-	);
-	const latest = useRef(stored);
-	useLayoutEffect(() => {
-		latest.current = stored;
-	}, [stored]);
-	const pins = pending ?? stored ?? NONE;
+export function usePins(root: WorkspaceId): MyPins {
+	const { list: pins, state: pinsState, change } = useOwnList<Pin>(Pins, PendingPins);
+	const {
+		list: stored,
+		state: looksState,
+		change: changeLooks,
+	} = useOwnList<StoredLook>(LooksPreference, PendingLooks);
+	const muted = useOwnList<StoredMute>(MutesPreference, PendingMutes);
+	const mutes = useMemo(() => (muted.state === "loading" ? undefined : mutesOf(muted.list)), [muted]);
+	const changeMutes = muted.state === "ready" ? muted.change : undefined;
 	const holds = useHeldEach(
 		Locate,
 		useMemo(() => pins.map(({ workspace }) => ({ ...NOT_ASKED, workspace })), [pins]),
 		LOCATED,
 	);
-	const change = useMemo<ChangePins>(() => {
-		const slot = slotOf(host, Pending);
-		return async (edit, context) => {
-			const before = slot.read() ?? latest.current;
-			if (held === undefined || before === undefined) throw invalid("args", "wow-sidebar: the pins aren't loaded");
-			const next = edit(before);
-			if (next === before) return;
-			slot.set(next);
-			try {
-				await held.plain.set({ version: Pins.version, value: [...next] }, context);
-			} finally {
-				// A later change is the one shown now.
-				if (slot.read() === next) slot.set(undefined);
-			}
+	const looks = useMemo(() => looksOf(stored, pins), [stored, pins]);
+	const canLook = looksState === "ready";
+	const edits = useMemo<Pick<MyPins, "change" | "pin" | "unpin" | "setLook">>(() => {
+		// Both lists change on the page at once; the calls to the server follow.
+		const setLook: MyPins["setLook"] = async (workspace, look, context) => {
+			await Promise.all([
+				changeLooks(withLook(workspace, look), context),
+				change(withIcon(workspace, iconInPin(look)), context),
+			]);
 		};
-	}, [host, held]);
+		return {
+			change,
+			setLook,
+			pin: (workspace, context) => change(added(workspace, iconInPin(looks.get(workspace) ?? {})), context),
+			unpin: async (workspace, context) => {
+				const look = looks.get(workspace);
+				const known = stored.some((each) => each.workspace === workspace && each.icon === look?.icon);
+				await Promise.all([
+					// An icon that only the pin holds would be gone with it.
+					canLook && look !== undefined && !known ? changeLooks(withLook(workspace, look), context) : undefined,
+					change(removed(workspace), context),
+				]);
+			},
+		};
+	}, [change, changeLooks, looks, stored, canLook]);
 	return useMemo(() => {
-		const seen = pins.flatMap(({ workspace, icon }, at) => {
-			const answer = holds[at];
+		// A letter that turns into an icon is worse than a pin that comes with its icon.
+		const known = looksState !== "loading";
+		const seen = (known ? pins : []).flatMap(({ workspace }) => {
+			const answer = holds[pins.findIndex((each) => each.workspace === workspace)];
 			const located = answer?.kind === "ready" ? answer.held.data.located : undefined;
 			if (located?.kind !== "ready") return [];
 			const last = located.path.at(-1);
 			const path = located.path.map((row) => row.workspace);
 			if (last?.workspace !== workspace || !last.present || workspace === root) return [];
-			if (root !== undefined && !path.includes(root)) return [];
-			return [{ workspace, icon, path, name: last.name, kind: last.kind }];
+			if (!path.includes(root)) return [];
+			return [{ workspace, look: looks.get(workspace), path, name: last.name, kind: last.kind }];
 		});
 		const letters = lettersOf(seen.map(({ name }) => name));
-		const waits = hold.kind === "loading" || holds.some(({ kind }) => kind === "loading");
+		const waits = !known || holds.some(({ kind }) => kind === "loading");
 		return {
-			state: hold.kind !== "loading" && stored === undefined ? "off" : waits ? "loading" : "ready",
+			...edits,
+			state: pinsState === "ready" && waits ? "loading" : pinsState,
 			shown: seen.map((pin, at) => ({ ...pin, letters: letters[at] ?? "" })),
 			ids: new Set(pins.map(({ workspace }) => workspace)),
-			change,
+			looks,
+			canLook,
+			mutes,
+			changeMutes,
 		};
-	}, [pins, holds, hold.kind, stored, root, change]);
+	}, [pins, holds, pinsState, looksState, looks, canLook, mutes, changeMutes, root, edits]);
 }

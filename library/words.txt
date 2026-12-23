@@ -1,0 +1,652 @@
+# The icon library: which Material Symbols there are, and the words that find them.
+#
+# symbol | English name | German name | more words, in both languages
+# "## English | German" starts a group. "*" before a symbol puts it among the suggestions, in the order of the file.
+# "symbol=name" is one of the first 38 icons (icons.ts), which are stored in their own way: never change those.
+# After a change run: node test/make-library.ts
+
+## Company | Firma
+*trending-up=growth | Growth | Wachstum | grow scale increase up traction expansion steigerung aufschwung skalierung mehr
+*campaign=marketing | Marketing | Marketing | megaphone announcement promotion advertising campaign ads werbung kampagne megafon ankündigung
+*handshake=sales | Sales | Verkauf | deal partner agreement business selling closing vertrieb abschluss vereinbarung geschäft kunden handschlag
+*account-balance | Finance | Finanzen | bank money accounting treasury controlling geld buchhaltung institution steuern tax
+*diversity-3 | HR | Personal | human resources people hiring team culture staff personalabteilung mitarbeiter kultur menschen
+*balance=legal | Legal | Recht | law lawyer justice compliance contract court scale jura anwalt gesetz vertrag waage justiz
+*headset-mic=support | Support | Support | help service customer care helpdesk hotline kundendienst hilfe kundenservice betreuung kopfhörer
+*package-2 | Product | Produkt | box goods package item produktmanagement ware paket kiste
+*code=code | Code | Code | engineering software developer development programming entwicklung programmieren technik tech
+*palette=design | Design | Design | art creative colour color brand gestaltung kunst farbe kreativ marke
+*bar-chart | Reports | Berichte | data analytics statistics numbers chart kpi metrics daten statistik zahlen auswertung diagramm kennzahlen
+*settings | Operations | Betrieb | ops gear settings process cog einstellungen zahnrad prozesse abläufe
+*article | Content | Inhalte | blog post text writing copy editorial artikel beitrag redaktion texte
+*thumb-up | Social media | Soziale Medien | like social facebook instagram linkedin community follower daumen gefällt
+*movie=video | Video | Video | film clip movie cinema youtube production filme kino dreh
+*hub | Partnerships | Partnerschaften | partners network alliance connections ecosystem partner netzwerk verbindungen kooperation
+*event | Events | Veranstaltungen | event conference date meetup webinar termin messe konferenz feier
+*crown | Leadership | Führung | ceo boss founder executive management king krone chef geschäftsführung gründer leitung könig
+*admin-panel-settings | Admin | Verwaltung | administration office rights back office administrator rechte büro
+*rocket-launch=launch | Launch | Start | rocket startup release go live ship rakete veröffentlichung gründung
+*lightbulb=ideas | Ideas | Ideen | idea innovation inspiration brainstorm think light idee einfall glühbirne licht
+*target=goals | Goals | Ziele | goal okr objective aim focus strategy ziel fokus zielscheibe strategie
+*group=people | People | Menschen | team users persons customers staff leute personen gruppe nutzer kunden
+business-center | Business | Geschäft | briefcase work job company portfolio aktentasche koffer arbeit unternehmen
+corporate-fare | Company | Unternehmen | corporation headquarters building firm firma zentrale konzern gebäude
+domain | Headquarters | Hauptsitz | company building office corporation firma zentrale gebäude
+apartment=office | Office | Büro | building company house gebäude firma hochhaus
+strategy | Strategy | Strategie | plan tactics planning business taktik planung
+tactic | Tactics | Taktik | strategy plan game play spielzug strategie
+flag | Milestones | Meilensteine | flag milestone goal target flagge fahne ziel
+mountain-flag | Vision | Vision | mission summit goal top achieve gipfel berg ziel
+trophy | Success | Erfolg | trophy win winner award cup pokal gewinner sieg preis
+workspace-premium | Quality | Qualität | premium certificate award badge medal zertifikat auszeichnung medaille
+military-tech | Medal | Medaille | award honour badge prize auszeichnung orden preis
+star=star | Star | Stern | favourite favorite important top favorit wichtig
+stars | Highlights | Highlights | best favourites featured höhepunkte favoriten
+account-tree | Structure | Struktur | organisation chart hierarchy tree org organigramm hierarchie aufbau
+lan | Departments | Abteilungen | structure organisation units hierarchy bereiche struktur
+schema | Process | Prozess | workflow flow steps diagram ablauf arbeitsablauf schritte
+flowchart | Workflow | Arbeitsablauf | process flow steps diagram prozess ablauf schritte
+chart-data | Insights | Erkenntnisse | analysis trend findings intelligence analyse einblicke
+monitoring | Performance | Leistung | chart trend tracking kpi growth kennzahlen entwicklung
+query-stats | Research | Recherche | market analysis study search marktforschung analyse studie untersuchung
+travel-explore | Market | Markt | world global research international search markt weltweit suche
+store | Branch | Filiale | shop store location retail laden geschäft standort
+real-estate-agent | Real estate | Immobilien | property house broker rent sale makler miete haus wohnung
+foundation | Basics | Grundlagen | foundation base basis fundament
+flare | Spark | Funke | shine new light glanz neu licht
+moving | Progress | Fortschritt | forward improvement development weiter verbesserung entwicklung
+priority-high | Urgent | Dringend | important priority exclamation alert wichtig priorität ausrufezeichen eilig
+key | Key accounts | Schlüsselkunden | key access important password schlüssel zugang wichtig passwort
+diamond=diamond | Diamond | Diamant | premium luxury value jewel edelstein wert luxus
+verified | Verified | Geprüft | approved checked trust official bestätigt genehmigt vertrauen
+volunteer-activism | Charity | Spenden | donation give nonprofit foundation heart hand spende ehrenamt stiftung wohltätigkeit
+eco | Sustainability | Nachhaltigkeit | green environment climate leaf ecology umwelt klima blatt grün bio öko
+recycling | Recycling | Recycling | reuse environment waste circular umwelt müll kreislauf wiederverwertung
+solar-power | Solar | Solarenergie | sun energy renewable panel sonne energie strom photovoltaik
+wind-power | Wind power | Windkraft | energy renewable turbine energie strom windrad erneuerbar
+bolt=lightning | Lightning | Blitz | fast energy power quick flash schnell energie strom
+electric-bolt | Energy | Energie | power electricity lightning strom blitz kraft
+
+## Money | Geld
+payments | Cash | Bargeld | money payment notes salary geld scheine zahlung gehalt lohn
+credit-card=payments | Payments | Zahlungen | credit card pay billing checkout money karte kreditkarte bezahlen geld
+savings | Savings | Ersparnisse | piggy bank save money budget sparen sparschwein geld rücklagen
+paid | Revenue | Umsatz | money dollar income sales coin geld einnahmen erlös münze
+euro-symbol | Euro | Euro | money currency geld währung
+attach-money | Dollar | Dollar | money currency price geld währung preis
+currency-pound | Pound | Pfund | money currency sterling geld währung
+currency-yen | Yen | Yen | money currency japan geld währung
+currency-bitcoin | Crypto | Krypto | bitcoin money currency blockchain geld währung
+currency-exchange | Exchange | Wechselkurs | currency money convert refund währung geld umtausch erstattung
+account-balance-wallet | Wallet | Geldbörse | money purse expenses budget geld portemonnaie brieftasche ausgaben
+wallet | Expenses | Ausgaben | wallet money costs spending geld kosten spesen
+money-bag | Funding | Finanzierung | money investment capital investors fundraising geld kapital investoren geldsack
+receipt-long | Invoices | Rechnungen | bill receipt accounting invoice billing rechnung beleg quittung buchhaltung
+receipt | Receipt | Beleg | bill invoice expenses quittung rechnung kassenbon
+request-quote | Quotes | Kostenvoranschläge | offer proposal estimate price angebot preis kalkulation
+calculate | Accounting | Buchhaltung | calculator tax controlling maths numbers rechner steuern zahlen rechnen
+finance | Stocks | Aktien | market shares invest investment börse kurs anlage investieren
+candlestick-chart | Trading | Börsenhandel | stocks market exchange invest börse aktien kurse
+percent | Discount | Rabatt | percent sale tax interest prozent zinsen steuer nachlass
+sell=offers | Offers | Angebote | price tag label discount sale preis etikett rabatt schild
+price-check | Pricing | Preise | price money check cost preisgestaltung kosten
+price-change | Price change | Preisänderung | cost money increase kosten erhöhung
+universal-currency-alt | Budget | Budget | money costs planning plan geld kosten haushalt
+toll | Coins | Münzen | tokens money kleingeld geld
+send-money | Transfer | Überweisung | send money pay payout geld senden auszahlung
+credit-score | Credit | Kredit | loan rating bank score darlehen bonität
+point-of-sale | Checkout | Kasse | till shop pos cash register laden bezahlen
+subscriptions | Subscriptions | Abonnements | recurring membership plan abo mitgliedschaft
+card-membership | Membership | Mitgliedschaft | member club card loyalty mitglied verein karte
+loyalty | Loyalty | Kundentreue | reward programme bonus tag treue prämie
+redeem | Gift | Geschenk | present voucher reward bonus gutschein prämie
+donut-large | Shares | Anteile | equity split chart ownership beteiligung aufteilung
+local-atm | Cash machine | Geldautomat | atm money bank withdraw geld abheben
+
+## Marketing and sales | Marketing und Verkauf
+ads-click | Ads | Anzeigen | advertising click ppc campaign performance werbung klick kampagne anzeige
+ad | Advertising | Werbung | ads banner campaign paid anzeige kampagne
+newsmode | Press | Presse | news pr public relations media nachrichten zeitung medien
+newspaper | News | Neuigkeiten | press paper media pr nachrichten zeitung presse aktuelles
+breaking-news | Announcements | Ankündigungen | news press release mitteilung neuigkeiten presse
+record-voice-over | Public relations | Öffentlichkeitsarbeit | pr speaker press talk voice sprecher presse
+search-insights | SEO | Suchmaschinen | search google ranking optimisation suche optimierung
+search | Search | Suche | find look magnifier finden lupe suchen
+tag | Hashtag | Hashtag | number topic social keyword thema nummer schlagwort
+alternate-email | Email marketing | E-Mail-Marketing | at sign newsletter mail address adresse rundbrief
+filter-alt | Funnel | Trichter | leads conversion filter pipeline sales vertriebstrichter
+leaderboard | Ranking | Rangliste | podium competition leader top wettbewerb platzierung
+rocket | Go-to-market | Markteinführung | launch start rocket gtm rakete
+conversion-path | Customer journey | Kundenreise | path conversion funnel weg pfad konversion
+person-search | Prospects | Interessenten | leads find recruiting candidates search kandidaten suche akquise
+contact-phone | Cold calls | Kaltakquise | phone call contact outreach telefon anruf kontakt
+contacts | Contacts | Kontakte | address book people crm adressbuch personen kunden
+contact-page | Customer file | Kundenakte | crm contact profile client kontakt profil akte
+partner-exchange | Affiliates | Vertriebspartner | partner referral reseller provision empfehlung
+recommend | Recommendations | Empfehlungen | referral like suggest review empfehlung bewertung
+reviews | Reviews | Bewertungen | rating testimonials feedback stars rezension sterne kundenstimmen
+star-rate | Rating | Sternebewertung | review score favourite bewertung stern
+storefront=shop | Shop | Laden | store retail ecommerce market geschäft handel einzelhandel
+shopping-cart | Online shop | Onlineshop | cart ecommerce buy basket kaufen warenkorb einkaufswagen handel
+shopping-bag | Shopping | Einkaufen | bag retail buy store tüte tasche kaufen
+shopping-basket | Basket | Einkaufskorb | shopping buy groceries korb warenkorb
+local-mall | Retail | Einzelhandel | shopping bag store shop mall laden handel
+featured-seasonal-and-gifts | Seasonal | Saison | gift christmas holiday campaign weihnachten geschenk aktion
+interests | Audience | Zielgruppe | segments interests shapes target group interessen segment
+digital-out-of-home | Billboard | Plakatwerbung | outdoor poster advertising sign plakat aussenwerbung
+branding-watermark | Branding | Marke | brand logo identity watermark logo wasserzeichen
+sentiment-very-satisfied | Happy customers | Zufriedene Kunden | smile satisfaction happy face lächeln glücklich
+sentiment-satisfied | Satisfaction | Zufriedenheit | smile face happy nps lächeln gesicht
+globe | Website | Website | web internet world global seite webseite welt
+public=world | World | Welt | global international earth internet erde weltweit
+language | Languages | Sprachen | international web localisation translate übersetzung lokalisierung
+translate | Translation | Übersetzung | language localisation words sprache lokalisierung übersetzen
+explore | Discovery | Entdecken | compass explore research direction kompass richtung erkunden
+elevation | Growth hacking | Wachstumsideen | growth experiments trend sparkles wachstum experimente
+ssid-chart | Trends | Trends | chart line market development kurve entwicklung
+
+## People | Menschen
+person | Person | Person | user profile me account nutzer profil ich
+groups | Team | Team | people group community staff crew gruppe mannschaft mitarbeiter
+person-add | Hiring | Einstellung | recruiting recruit candidate job new employee bewerbung bewerber neue mitarbeiter stelle
+group-add | Recruiting | Personalsuche | hiring candidates jobs team bewerber einstellen stellen
+work | Jobs | Stellen | career job vacancy briefcase position beruf karriere arbeit
+badge | Employees | Mitarbeiter | staff id card name badge ausweis personal angestellte
+id-card | ID card | Ausweis | identity passport badge personalausweis identität
+diversity-1 | Community | Gemeinschaft | people together heart belonging zusammen verein
+diversity-2 | Diversity | Vielfalt | inclusion people equality network inklusion gleichstellung
+person-raised-hand | Volunteers | Freiwillige | question hand helper frage helfer ehrenamt
+supervisor-account | Management | Management | manager lead boss supervisor führung vorgesetzte chef
+manage-accounts | User management | Benutzerverwaltung | account roles admin people konten rollen
+engineering | Engineer | Ingenieur | technician worker helmet construction techniker arbeiter handwerker helm
+support-agent | Agent | Berater | customer service consultant call center kundenberater beratung
+co-present | Training | Schulung | teach coach workshop presentation course lehrer kurs seminar
+school=school | School | Schule | education graduate learn university training bildung lernen studium hut
+cast-for-education | Online course | Onlinekurs | learning webinar training e-learning lernen schulung
+psychology | Mindset | Denkweise | brain thinking mental coaching gehirn kopf denken psychologie
+psychology-alt | Questions | Offene Fragen | thinking unsure question head frage nachdenken kopf
+self-improvement | Wellbeing | Wohlbefinden | yoga meditation balance health ruhe entspannung gesundheit
+elderly | Seniors | Senioren | old pension retirement care rente alter pflege
+child-care | Childcare | Kinderbetreuung | baby child kid kids kind kita
+family-restroom | Family | Familie | parents children kids eltern kinder
+escalator-warning | Parents | Eltern | child family kid kind familie
+pregnant-woman | Parental leave | Elternzeit | pregnancy mother maternity mutterschutz schwanger mutter
+face | Face | Gesicht | person user customer kunde nutzer
+mood | Mood | Stimmung | smile happy culture emoji lächeln laune
+waving-hand | Onboarding | Einarbeitung | welcome hello hand greeting willkommen hallo begrüssung
+celebration | Celebration | Feier | party confetti birthday success geburtstag erfolg konfetti
+cake | Birthday | Geburtstag | party celebration kuchen torte feier
+emoji-people | Visitors | Besucher | guest person wave hello gast gäste
+sports-kabaddi | Competition | Wettbewerb | competitors rival fight konkurrenz kampf gegner
+diversity-4 | Teamwork | Zusammenarbeit | together collaboration team kooperation miteinander
+connect-without-contact | Networking | Netzwerken | connect people contacts kontakte
+nature-people | Outdoor team | Draussen | park people nature natur
+punch-clock | Working time | Arbeitszeit | hours time tracking clock stunden zeiterfassung stechuhr
+history-edu | Alumni | Ehemalige | history diploma scroll geschichte urkunde feder
+clinical-notes | Personnel file | Personalakte | record notes person file akte patient
+how-to-reg | Approved people | Zusagen | accepted registration check anmeldung zugelassen
+group-work | Working group | Arbeitsgruppe | team circle committee ausschuss kreis
+person-pin-circle | Field team | Aussendienst | location person sales rep standort vertreter
+man | Man | Mann | person male men männer
+woman | Woman | Frau | person female women frauen
+accessibility-new | Accessibility | Barrierefreiheit | inclusion person open inklusion
+accessible | Wheelchair | Rollstuhl | accessibility disability barrierefrei behinderung
+
+## Talking | Kommunikation
+forum=chat | Chat | Chat | messages conversation talk discussion nachrichten gespräch unterhaltung diskussion
+chat-bubble | Messages | Nachrichten | chat comment talk bubble sprechblase kommentar
+mail | Mail | E-Mails | email letter inbox message brief post nachricht
+inbox | Inbox | Posteingang | mail incoming messages eingang briefe
+outbox | Outbox | Postausgang | mail outgoing sent ausgang versand
+markunread-mailbox | Mailbox | Briefkasten | post mail letter brief
+drafts | Newsletter | Rundbrief | mail open letter email brief
+call | Phone | Telefon | call telephone hotline anruf telefonieren
+smartphone | Mobile | Handy | phone app device mobil telefon smartphone
+contact-support | Helpdesk | Hilfestelle | question support ticket service frage hilfe
+help | Help | Hilfe | question faq support fragezeichen frage
+live-help | FAQ | Häufige Fragen | questions answers help fragen antworten
+info | Information | Auskunft | info about notice hinweis
+feedback | Feedback | Rückmeldung | comment opinion review kritik meinung
+rate-review | Comments | Kommentare | review edit feedback anmerkungen überarbeiten
+question-exchange | Questions and answers | Fragen und Antworten | q&a discussion interview gespräch
+notifications | Notifications | Benachrichtigungen | bell alarm reminder glocke erinnerung hinweis
+notifications-active | Alarm | Alarm | bell ring alert glocke klingel warnung
+video-call | Video calls | Videoanrufe | meeting zoom call camera besprechung kamera
+meeting-room | Meetings | Besprechungen | room door conference raum tür konferenz sitzung
+interpreter-mode | Interview | Interview | talk podcast conversation gespräch vorstellungsgespräch
+voice-chat | Voice | Sprache | audio talk speech stimme reden
+speaker-notes | Speech | Rede | notes presentation talk vortrag notizen
+podium | Lectures | Vorträge | speech stage talk conference rede bühne rednerpult
+rss-feed | Feed | Feed | blog news subscribe signal abonnieren
+share | Share | Teilen | social network spread verbreiten netzwerk
+send | Outreach | Ansprache | send message contact paper plane senden verschicken papierflieger
+sms | Text messages | SMS | chat message sms nachricht textnachricht
+quickreply | Quick replies | Schnellantworten | response fast macro antwort vorlage
+mark-email-read | Answered mail | Beantwortete Post | done email check erledigt
+sos | Emergency | Notfall | help sos urgent rettung hilfe
+front-hand | Stop | Stopp | hand halt wait block warten
+wifi | Wifi | WLAN | internet network wireless netz funk
+cell-tower | Broadcast | Rundfunk | signal radio antenna mobile sender antenne funk
+satellite-alt | Satellite | Satellit | space signal communication weltraum funk
+
+## Product and engineering | Produkt und Technik
+deployed-code | Module | Modul | cube package product component würfel baustein paket
+view-in-ar | 3D | 3D | cube product object model würfel modell objekt
+category | Catalogue | Katalog | shapes product range categories sortiment kategorien formen
+new-releases | New | Neu | release badge update announcement neuheit neuerung
+update | Updates | Aktualisierungen | refresh release version clock aktualisierung
+road | Roadmap | Fahrplan | plan road way future strasse weg planung zukunft
+map | Map | Karte | plan location roadmap landkarte plan
+view-kanban | Kanban | Kanban | board tasks agile sprint aufgaben tafel
+sprint | Sprint | Sprint | run fast agile rennen schnell laufen
+checklist | Tasks | Aufgaben | to do list check todo liste erledigen
+task-alt | Done | Erledigt | check complete finished fertig haken
+construction | Building site | Baustelle | tools work in progress build werkzeug bauen handwerk
+build=tools | Tools | Werkzeuge | wrench repair fix maintenance werkzeug reparatur wartung schraubenschlüssel
+handyman | Repairs | Reparaturen | tools hammer craft fix handwerk werkzeug
+hardware | Hardware | Hardware | hammer tool device werkzeug gerät
+terminal | Terminal | Terminal | console command shell developer konsole befehl entwickler
+data-object | API | Schnittstelle | brackets json integration code klammern
+integration-instructions | Integrations | Integrationen | api connect code anbindung schnittstelle
+extension | Plugins | Erweiterungen | puzzle add-on module plugin puzzleteil zusatz
+webhook | Automations | Automatisierungen | webhook connect trigger automatisch
+bug-report=bugs | Bugs | Fehler | bug issue defect insect qa käfer problem störung
+frame-bug | Debugging | Fehlersuche | bug inspect fix fehler
+fact-check | Quality control | Qualitätskontrolle | qa testing check review prüfung test
+experiment | Experiments | Experimente | test lab trial ab test versuch labor
+science=science | Science | Wissenschaft | lab chemistry research test flask labor chemie forschung kolben
+biotech | Laboratory | Labor | microscope research biology mikroskop forschung biologie
+labs | Lab | Forschung | flask r&d research development entwicklung
+devices | Devices | Geräte | computer phone hardware laptop rechner handy
+laptop-mac | Laptop | Laptop | computer notebook device rechner
+desktop-windows | Desktop | Rechner | computer monitor pc screen bildschirm
+computer | IT | IT | information technology computer systems informatik edv technik
+keyboard | Keyboard | Tastatur | typing input tippen eingabe
+mouse | Mouse | Maus | computer click input klick
+developer-board | Electronics | Elektronik | board chip circuit hardware platine schaltung
+memory | Chip | Chip | processor hardware cpu semiconductor prozessor halbleiter
+dns | Servers | Server | hosting infrastructure backend rechenzentrum infrastruktur
+cloud | Cloud | Cloud | hosting weather infrastructure wolke wetter
+cloud-upload | Deployment | Bereitstellung | upload release cloud hochladen
+host | Infrastructure | Infrastruktur | server hosting platform plattform
+web | Web app | Webanwendung | browser website page frontend seite anwendung
+apps | Apps | Anwendungen | grid software programs programme raster
+widgets | Components | Komponenten | widgets blocks parts bausteine teile
+android | Android | Android | mobile app robot google
+smart-toy=robots | Robots | Roboter | robot bot ai agent automation ki automatisierung
+precision-manufacturing | Manufacturing | Fertigung | robot arm factory production fabrik produktion herstellung
+factory | Factory | Fabrik | production industry plant produktion industrie werk
+conveyor-belt | Production line | Fliessband | factory logistics fertigung förderband
+architecture | Architecture | Architektur | plan compass drawing zirkel bauplan entwurf
+design-services | Specifications | Spezifikationen | ruler pencil design plan lineal stift vorgaben
+square-foot | Measurements | Masse | ruler triangle size lineal messen grösse
+straighten | Ruler | Lineal | measure size length messen länge
+speed | Speed | Geschwindigkeit | performance fast dashboard tempo schnell tacho
+tune | Settings | Einstellungen | options controls sliders adjust regler optionen anpassen
+toggle-on | Feature switches | Schalter | toggle flag switch on an aus funktion
+power | Plug | Stecker | electricity connect socket strom anschluss
+electrical-services | Electrics | Elektrik | cable plug power kabel strom
+cable | Cable | Kabel | connect wire verbindung leitung
+qr-code-2 | QR code | QR-Code | scan barcode link scannen
+barcode | Barcode | Strichcode | scan product article scannen artikel
+fork-right | Branches | Verzweigungen | git version fork split abzweigung
+merge | Merge | Zusammenführen | git join combine vereinen
+commit | Commit | Commit | git version change änderung
+sync | Sync | Abgleich | refresh update synchronise synchronisieren aktualisieren
+backup | Backup | Sicherung | cloud save copy sicherungskopie speichern
+api | Interfaces | Verbindungen | connect integration service dienst
+
+## Data and AI | Daten und KI
+database=data | Data | Daten | database storage sql warehouse datenbank speicher
+analytics | Analytics | Analyse | data chart statistics auswertung statistik zahlen
+pie-chart | Pie chart | Kreisdiagramm | share statistics report anteil statistik torte
+show-chart | Line chart | Liniendiagramm | trend curve kurve verlauf
+bubble-chart | Bubble chart | Blasendiagramm | data statistics cluster daten
+scatter-plot | Clusters | Gruppen | data dots statistics punkte daten
+table-chart | Table | Tabelle | spreadsheet excel sheet grid kalkulation
+table-view | Spreadsheets | Kalkulationstabellen | table excel sheet tabellen
+dashboard | Dashboard | Übersicht | overview panel cockpit start
+monitor-heart | Health check | Zustand | monitoring status pulse überwachung puls
+troubleshoot | Diagnosis | Diagnose | analyse problem search fehlersuche
+neurology | Artificial intelligence | Künstliche Intelligenz | ai brain machine learning ki gehirn neuronal
+network-intelligence | Machine learning | Maschinelles Lernen | ai model neural brain ki modell
+star-shine | AI | KI | sparkles magic generate artificial intelligence künstliche intelligenz zauber funkeln
+robot-2 | Agents | Agenten | bot ai assistant robot assistent ki roboter
+wand-stars | Magic | Zauberei | wand automatic effects zauberstab automatisch
+model-training | Model training | Modelltraining | ai learning improve lernen ki
+graph-3 | Graph | Graph | network nodes connections netzwerk knoten
+share-reviews | Survey results | Umfrageergebnisse | feedback nps bewertung
+ballot | Survey | Umfrage | poll vote questionnaire form abstimmung fragebogen
+how-to-vote | Voting | Abstimmung | election ballot vote wahl stimme
+quiz | Quiz | Quiz | question test exam prüfung rätsel
+functions | Formulas | Formeln | maths sum calculation mathematik summe
+numbers | Numbers | Zahlen | digits count math ziffern mathematik
+timeline | Forecast | Prognose | timeline trend prediction vorhersage zeitachse
+swap-vert | Import and export | Import und Export | data transfer exchange austausch übertragung
+storage | Storage | Speicher | disk server data festplatte daten
+hard-drive | Hard drive | Festplatte | disk storage backup speicher
+
+## Design and content | Gestaltung und Inhalte
+brush | Brush | Pinsel | paint art design illustration malen kunst zeichnen
+draw | Drawing | Zeichnen | sketch pen illustration skizze stift
+stylus-pencil | Pencil | Bleistift | write draw sketch stift schreiben
+edit=writing | Writing | Schreiben | pencil edit text notes copy stift bearbeiten texten
+edit-note | Notes | Notizen | write list text schreiben notiz
+ink-pen | Copywriting | Werbetexte | pen writing text feder texten schreiben
+format-paint | Paint roller | Farbroller | paint colour decorate streichen farbe maler
+colorize | Colour picker | Farbpipette | pipette dropper colour farbe
+gradient | Texture | Textur | pattern surface muster oberfläche
+style | Style guide | Styleguide | cards brand look stil karten
+wand-shine | Retouching | Bildbearbeitung | wand edit photo effects zauberstab
+text-fields | Typography | Typografie | font letters text schrift buchstaben
+title | Headline | Überschrift | text letter t heading titel
+format-quote | Quotes and sayings | Zitate | quotation testimonial zitat anführungszeichen
+description | Document | Dokument | file page text paper datei seite papier
+docs | Documentation | Dokumentation | docs manual paper guide handbuch anleitung
+folder | Folder | Ordner | directory files archive verzeichnis ablage
+folder-open | Open folder | Offener Ordner | directory files verzeichnis
+menu-book=books | Books | Bücher | read reading knowledge library lesen wissen buch
+auto-stories | Stories | Geschichten | book reading blog magazine buch lesen magazin
+library-books | Library | Bibliothek | books knowledge collection bücher wissen sammlung
+local-library | Reading | Lesen | book learn study person buch lernen
+book-2 | Handbook | Handbuch | manual guide book wiki buch leitfaden
+bookmark | Bookmarks | Lesezeichen | save favourite read later merken
+import-contacts | Magazine | Magazin | open book brochure heft broschüre katalog
+newsstand | Publishing | Verlag | magazine books press zeitschriften verlagswesen
+web-stories | Social stories | Social Stories | instagram reels story kurzvideos
+view-carousel | Slides | Folien | presentation carousel deck präsentation karussell
+slideshow | Presentation | Präsentation | slides deck pitch play folien vortrag
+image | Pictures | Bilder | photo image gallery foto bild grafik
+photo-camera=photo | Photo | Foto | camera picture photography kamera bild fotografie
+photo-library | Photo library | Fotoarchiv | pictures gallery images bilder galerie
+perm-media | Media | Medien | files images assets bilder dateien
+wallpaper | Artwork | Kunstwerk | background picture hintergrund bild
+wall-art | Exhibition | Ausstellung | art gallery museum kunst galerie bild
+museum | Museum | Museum | art history culture kunst geschichte kultur
+theater-comedy | Theatre | Theater | masks drama culture bühne kultur masken
+crop | Crop | Zuschneiden | cut image size schneiden
+layers | Layers | Ebenen | stack design levels stapel schichten
+grid-view | Layout | Layout | grid blocks tiles raster kacheln
+shapes | Shapes | Formen | circle square triangle design figuren
+emoji-objects | Concepts | Konzepte | idea lamp light concept idee lampe entwurf
+sticky-note-2 | Sticky note | Haftnotiz | note post-it zettel notiz
+content-cut | Scissors | Schere | cut editing schneiden schnitt
+print | Printing | Druck | printer paper drucker drucken papier
+print-connect | Print shop | Druckerei | printer flyer drucken
+
+## Video and audio | Video und Ton
+videocam | Camera | Kamera | video film record shooting aufnahme dreh
+smart-display | Video channel | Videokanal | youtube play streaming channel abspielen kanal
+play-circle | Playlist | Wiedergabeliste | play start video music abspielen musik
+play-arrow | Play | Abspielen | start video run los
+video-library | Video library | Videoarchiv | films clips collection filme sammlung
+movie-edit | Video editing | Videoschnitt | cut film post production schneiden bearbeitung
+theaters | Film reel | Filmrolle | cinema movie strip kino filmstreifen
+live-tv | Livestream | Livestream | tv live broadcast streaming fernsehen übertragung
+tv | Television | Fernsehen | tv screen show fernseher bildschirm
+animation | Animation | Animation | motion graphics movement bewegung
+subtitles | Subtitles | Untertitel | captions text video
+closed-caption | Transcripts | Transkripte | captions subtitles text abschrift
+mic | Microphone | Mikrofon | record voice audio podcast aufnahme sprechen
+podcasts | Podcast | Podcast | audio show episode folge hören
+headphones | Headphones | Kopfhörer | listen audio music hören musik
+music-note=music | Music | Musik | song audio sound note lied ton
+library-music | Music library | Musikarchiv | songs album audio lieder sammlung
+piano | Piano | Klavier | music instrument keys musik tasten
+album | Album | Album | record music vinyl disc schallplatte musik
+graphic-eq | Sound | Ton | audio wave equaliser klang welle
+volume-up | Loudspeaker | Lautsprecher | audio sound loud laut ton
+radio | Radio | Radio | broadcast audio music rundfunk musik
+speaker | Speaker box | Box | audio music loud lautsprecher musik
+nightlife | Party | Party | club music bar drinks feiern musik
+
+## Legal and safety | Recht und Sicherheit
+gavel | Court | Gericht | law judge auction legal hammer recht richter urteil
+contract | Contracts | Verträge | agreement legal sign document vertrag vereinbarung
+signature | Signature | Unterschrift | sign contract approve unterschreiben vertrag
+policy | Compliance | Regeltreue | policy rules shield audit richtlinie vorschriften
+rule | Rules | Regeln | guidelines check policy richtlinien vorgaben
+license | Licences | Lizenzen | license certificate permit zertifikat genehmigung
+copyright | Copyright | Urheberrecht | rights ip trademark rechte marke
+approval | Approvals | Freigaben | stamp permit sign off stempel genehmigung
+shield | Protection | Schutz | security shield defence sicherheit schild abwehr
+security | Security | Sicherheit | protection guard shield schutz
+verified-user | Data protection | Datenschutz | privacy gdpr dsgvo security shield sicherheit
+privacy-tip | Privacy | Privatsphäre | data protection gdpr dsgvo datenschutz
+lock | Private | Privat | lock secret closed secure schloss geheim vertraulich
+lock-open | Unlocked | Offen | open access public schloss zugang
+vpn-key | Access | Zugang | key login password schlüssel passwort
+password | Passwords | Passwörter | login code secret pin zugang
+fingerprint | Identity | Identität | fingerprint biometrics fingerabdruck
+visibility | Visibility | Sichtbarkeit | eye view watch see auge sehen ansicht
+visibility-off | Hidden | Verborgen | secret private eye geheim versteckt
+warning | Risks | Risiken | warning danger alert attention warnung gefahr achtung risiko
+report | Incidents | Vorfälle | problem alert report störung meldung
+crisis-alert | Crisis | Krise | alarm danger emergency notfall
+health-and-safety | Occupational safety | Arbeitsschutz | health protection shield gesundheit
+local-police | Police | Polizei | badge guard authority wache behörde
+local-fire-department | Fire | Feuer | flame hot brigade trend flamme feuerwehr heiss
+umbrella | Insurance | Versicherung | umbrella rain cover regenschirm schirm absicherung
+assured-workload | Government | Regierung | public authority state behörde staat amt politik
+mystery | Secret project | Geheimprojekt | secret spy mystery geheim rätsel
+
+## Operations | Abläufe
+inventory-2 | Inventory | Inventar | stock boxes archive warehouse lager bestand kiste archiv
+inventory | Stocktaking | Inventur | checklist stock lager bestand
+warehouse | Warehouse | Lagerhalle | storage stock logistics lager logistik
+local-shipping | Delivery | Lieferung | truck shipping logistics transport lkw versand lieferwagen
+trolley | Goods | Waren | cart transport stock transportwagen güter
+pallet | Pallets | Paletten | logistics stock warehouse lager logistik
+forklift | Forklift | Gabelstapler | warehouse logistics lift stapler lager
+package | Parcel | Paket | box shipping delivery versand
+orders | Orders | Bestellungen | purchase list procurement einkauf aufträge bestellung
+add-shopping-cart | Purchasing | Einkauf | procurement buy order beschaffung kaufen
+route | Routes | Strecken | way path plan logistics weg pfad route
+sync-alt | Handover | Übergabe | exchange transfer both austausch
+swap-horiz | Exchange of goods | Tausch | swap trade change wechsel
+autorenew | Routines | Routinen | recurring repeat cycle wiederkehrend kreislauf
+repeat | Repeat | Wiederholung | loop again recurring schleife
+published-with-changes | Change management | Veränderung | improve transformation change wandel
+rule-settings | Process rules | Prozessregeln | settings workflow vorgaben ablauf
+manufacturing | Machines | Maschinen | gears production factory zahnräder produktion
+cleaning-services | Cleaning | Reinigung | broom tidy clean putzen besen aufräumen
+mop | Housekeeping | Haushalt | cleaning mop clean putzen wischen
+plumbing | Plumbing | Klempnerei | pipe water sanitär rohr installateur
+roofing | Roofing | Dachdecker | house roof craft dach haus
+carpenter | Carpentry | Schreinerei | wood saw craft holz säge tischler
+home-repair-service | Toolbox | Werkzeugkasten | service repair maintenance koffer wartung
+support | Rescue ring | Rettungsring | help support lifebuoy hilfe
+outbound | Outsourcing | Auslagerung | external leave extern
+emergency | First aid | Erste Hilfe | medical star help medizin notfall
+low-priority | Later | Später | someday backlog queue irgendwann warteschlange
+pending-actions | Waiting | Wartend | pending open tasks clock offen ausstehend
+delete | Bin | Papierkorb | trash delete waste müll löschen abfall
+archive | Archive | Archiv | old storage box ablage alt
+
+## Office and planning | Büro und Planung
+calendar-month=calendar | Calendar | Kalender | date schedule month plan termine monat datum
+calendar-today | Today | Heute | date day calendar tag datum
+schedule | Time | Zeit | clock hours schedule uhr stunden uhrzeit
+alarm | Deadlines | Fristen | alarm clock reminder due wecker termin
+timer | Timer | Stoppuhr | time countdown seconds zeit
+hourglass-empty | Hourglass | Sanduhr | wait time patience warten zeit
+history | History | Verlauf | past log versions vergangenheit protokoll
+event-available | Bookings | Buchungen | appointment reserved confirmed termin reservierung
+event-note | Agenda | Tagesordnung | plan meeting notes besprechung protokoll
+event-seat | Reservations | Reservierungen | chair seat booking stuhl sitz platz
+assignment | Projects | Projekte | clipboard task brief klemmbrett auftrag projekt
+assignment-turned-in | Completed | Abgeschlossen | done clipboard check fertig erledigt
+list-alt | List | Liste | items overview entries übersicht
+sort | Priorities | Prioritäten | order sort rank sortieren reihenfolge
+attach-file | Attachments | Anhänge | paperclip file clip büroklammer datei
+link | Links | Links | chain url connection kette verbindung
+keep | Pinned | Angeheftet | pin important keep nadel wichtig pinnwand
+desk | Desk | Schreibtisch | workplace office table arbeitsplatz büro tisch
+chair | Furniture | Möbel | sofa armchair interior sessel einrichtung
+print-add | Forms | Formulare | paper template vorlage papier
+dynamic-form | Form builder | Formularbau | form input fields eingabe felder
+picture-as-pdf | PDF | PDF | document file dokument datei
+note-stack | Templates | Vorlagen | notes copy stack muster stapel
+topic | Topics | Themen | folder subject category thema kategorie
+workspaces | Workspaces | Arbeitsbereiche | team areas circles bereiche kreise
+space-dashboard | Overview | Überblick | dashboard layout start übersicht
+all-inclusive | Ongoing | Dauerhaft | infinity always endless unendlich immer
+pages | Pages | Seiten | site website sheets blätter
+home-work | Home office | Homeoffice | remote work house building zuhause arbeiten
+business-chip | Conference badge | Messeausweis | name visitor besucher
+confirmation-number | Tickets | Tickets | ticket support entry coupon eintrittskarte karte
+local-activity | Admission | Eintritt | ticket event show karte eintrittskarte
+stadium | Stadium | Stadion | arena concert big event arena konzert
+festival | Festival | Festival | tent fair circus zelt jahrmarkt fest messe
+groups-2 | Audience at events | Publikum | people guests crowd gäste menge
+mic-external-on | Stage | Bühne | microphone concert show auftritt mikrofon
+
+## Places and travel | Orte und Reisen
+home=home | Home | Zuhause | house start private haus heim wohnung
+cottage | Cottage | Häuschen | house home holiday haus ferienhaus
+villa | Villa | Villa | house property mansion haus anwesen
+castle | Castle | Burg | history fortress schloss festung
+church | Church | Kirche | religion faith wedding glaube hochzeit
+mosque | Mosque | Moschee | religion islam faith glaube
+synagogue | Synagogue | Synagoge | religion jewish faith glaube
+location-city | City | Stadt | buildings skyline town häuser
+location-on | Locations | Standorte | place map pin address ort adresse
+pin-drop | Meeting point | Treffpunkt | location place map ort
+near-me | Nearby | In der Nähe | arrow navigation local pfeil navigation
+signpost | Directions | Wegweiser | sign way guide schild richtung
+flight=travel | Travel | Reisen | plane trip airport flight flugzeug reise flug
+flight-takeoff | Departure | Abflug | plane travel start flugzeug reise
+luggage | Luggage | Gepäck | suitcase trip travel koffer reise
+hotel | Hotel | Hotel | bed sleep accommodation bett schlafen unterkunft
+beach-access | Holidays | Urlaub | beach vacation umbrella strand ferien sonnenschirm
+camping | Camping | Camping | tent outdoor zelt natur
+directions-car | Car | Auto | vehicle drive fleet fahrzeug fahren fuhrpark
+electric-car | Electric car | Elektroauto | ev charging vehicle laden fahrzeug
+directions-bus | Bus | Bus | transport public verkehr öffentlich
+train | Train | Zug | railway transport travel bahn eisenbahn
+tram | Tram | Strassenbahn | transport city rail bahn verkehr
+directions-bike | Cycling | Radfahren | bike bicycle fahrrad rad
+two-wheeler | Motorbike | Motorrad | motorcycle scooter roller
+directions-boat | Ship | Schiff | boat sea ferry boot meer fähre
+sailing | Sailing | Segeln | boat sea wind boot meer
+anchor | Harbour | Hafen | anchor sea ship anker schiff meer
+local-gas-station | Petrol station | Tankstelle | fuel gas energy benzin tanken
+ev-station | Charging | Ladestation | electric car energy laden strom
+local-parking | Parking | Parkplatz | car park auto parken
+garage | Garage | Garage | car workshop werkstatt auto
+traffic | Traffic lights | Ampel | traffic status road verkehr status
+globe-asia | Asia | Asien | world region apac welt region
+globe-uk | Europe | Europa | world region emea eu welt region
+passport | Passport | Reisepass | visa travel identity reise ausweis visum
+
+## Nature and food | Natur und Essen
+potted-plant=nature | Nature | Natur | plant garden green grow pflanze garten grün
+local-florist | Flowers | Blumen | flower garden plant blume garten blüte
+yard | Garden | Garten | plants flower green pflanzen
+park | Trees | Bäume | forest park nature baum wald
+forest | Forest | Wald | trees nature bäume natur
+grass | Meadow | Wiese | grass field lawn gras feld rasen
+agriculture | Agriculture | Landwirtschaft | tractor farm field traktor bauernhof
+wheat | Grain | Getreide | wheat farm bread weizen korn brot
+compost | Compost | Kompost | garden soil bio erde garten
+pets | Pets | Haustiere | paw dog cat animal hund katze pfote tier
+cruelty-free | Rabbit | Hase | animal bunny vegan tier kaninchen
+raven | Bird | Vogel | animal raven tier rabe
+owl | Owl | Eule | animal wisdom night bird tier nacht vogel
+hive | Bees | Bienen | honey hive honeycomb biene honig wabe
+water-drop | Water | Wasser | drop liquid rain tropfen regen
+waves | Sea | Meer | waves water ocean wellen wasser ozean
+landscape | Mountains | Berge | landscape hills outdoor berg landschaft
+volcano | Volcano | Vulkan | mountain fire lava berg feuer
+sunny | Sun | Sonne | weather summer day wetter sommer hell
+bedtime | Moon | Mond | night sleep dark nacht schlafen
+partly-cloudy-day | Weather | Wetter | cloud sun forecast wolke sonne
+rainy | Rain | Regen | weather cloud wetter wolke
+snowflake | Winter | Winter | snow cold ice schnee kalt eis
+planet | Space | Weltraum | planet universe astronomy planet all
+restaurant=food | Food | Essen | restaurant eat kitchen lunch besteck küche mittagessen
+restaurant-menu | Menu | Speisekarte | food cook dishes essen gerichte
+lunch-dining | Burger | Burger | food lunch fast food essen imbiss
+local-pizza | Pizza | Pizza | food italian lunch essen italienisch
+bakery-dining | Bakery | Bäckerei | bread croissant breakfast brot frühstück
+ramen-dining | Noodles | Nudeln | soup asian bowl suppe asiatisch
+icecream | Ice cream | Eis | dessert sweet summer nachtisch süss
+cookie | Cookies | Kekse | biscuit sweet privacy keks süss
+egg-alt | Breakfast | Frühstück | egg morning food ei morgen
+nutrition | Fruit | Obst | apple healthy nutrition apfel gesund ernährung
+grocery | Groceries | Lebensmittel | food shopping supermarket supermarkt einkauf
+kitchen | Fridge | Kühlschrank | kitchen cold food küche
+cooking | Cooking | Kochen | pot recipe kitchen kochtopf rezept küche
+coffee | Coffee | Kaffee | cafe break cup tea tasse pause tee
+local-bar | Drinks | Getränke | bar cocktail alcohol glas cocktail
+wine-bar | Wine | Wein | glass alcohol bar glas
+sports-bar | Beer | Bier | pub bar alcohol kneipe
+
+## Health and leisure | Gesundheit und Freizeit
+ecg-heart=health | Health | Gesundheit | heart medical pulse care herz medizin puls
+favorite | Heart | Herz | love favourite like liebe favorit lieblings
+local-hospital | Hospital | Krankenhaus | medical clinic doctor klinik arzt
+stethoscope | Doctor | Arzt | medical examination clinic medizin praxis untersuchung
+medication | Medication | Medikamente | pills pharmacy medicine tabletten apotheke medizin
+vaccines | Vaccination | Impfung | syringe injection medicine spritze medizin
+dentistry | Dentist | Zahnarzt | tooth teeth zahn zähne
+genetics | Genetics | Genetik | dna biology science biologie gene
+bloodtype | Blood | Blut | donation medical drop spende
+healing | Plaster | Pflaster | wound care heal wunde pflege
+spa | Spa | Wellness | lotus relax flower beauty entspannung schönheit
+health-and-beauty | Beauty | Kosmetik | cosmetics makeup care schönheit pflege
+fitness-center | Fitness | Fitness | gym training weights sport hantel kraft
+sports-soccer | Football | Fussball | soccer ball sport spiel
+sports-basketball | Basketball | Basketball | ball sport game spiel
+sports-tennis | Tennis | Tennis | ball racket sport schläger
+sports-golf | Golf | Golf | ball sport green
+sports-score | Finish line | Zielflagge | race flag goal rennen ziel
+directions-run | Running | Laufen | run sport marathon joggen rennen
+hiking | Hiking | Wandern | walk mountain outdoor berg natur
+downhill-skiing | Skiing | Skifahren | winter snow sport schnee
+pool | Swimming | Schwimmen | water pool sport wasser schwimmbad
+sports-esports | Games | Spiele | gaming controller play konsole spiel
+casino | Dice | Würfel | luck game chance glück spiel zufall
+chess-knight | Chess | Schach | knight strategy game springer pferd strategie spiel
+playing-cards | Cards | Spielkarten | game poker spiel
+toys | Toys | Spielzeug | kids play car kinder spielen
+toys-and-games | Building blocks | Bauklötze | kids toys play kinder spielzeug
+attractions | Amusement park | Freizeitpark | ferris wheel fun riesenrad spass
+checkroom | Fashion | Mode | clothes hanger clothing kleidung kleiderbügel
+apparel | Clothing | Kleidung | shirt fashion merch t-shirt mode
+eyeglasses | Glasses | Brille | optician see read optiker sehen
+watch | Watch | Armbanduhr | time clock wearable uhr zeit
+jewelry | Jewellery | Schmuck | ring necklace gold kette
+
+## Symbols | Zeichen
+circle=circle | Circle | Kreis | round dot shape rund punkt
+square | Square | Quadrat | box shape viereck kasten
+pentagon | Pentagon | Fünfeck | shape form
+hexagon | Hexagon | Sechseck | shape form wabe
+change-history | Triangle | Dreieck | shape delta form
+rectangle | Rectangle | Rechteck | shape box form viereck
+check-circle | Check | Haken | done ok yes approved fertig ja richtig
+cancel | Cross | Kreuz | no close wrong nein falsch schliessen
+add-circle | Plus | Plus | add more new hinzufügen mehr neu
+do-not-disturb-on | Minus | Minus | less remove weniger entfernen
+block | Blocked | Gesperrt | forbidden no stop verboten sperre
+asterisk | Asterisk | Sternchen | star special stern besonders
+question-mark | Question mark | Fragezeichen | question unknown frage unbekannt
+exclamation | Exclamation mark | Ausrufezeichen | important alert wichtig achtung
+looks-one | One | Eins | number first 1 erste zahl
+looks-two | Two | Zwei | number second 2 zweite zahl
+looks-3 | Three | Drei | number third 3 dritte zahl
+looks-4 | Four | Vier | number fourth 4 vierte zahl
+looks-5 | Five | Fünf | number fifth 5 fünfte zahl
+looks-6 | Six | Sechs | number sixth 6 sechste zahl
+arrow-upward | Up | Nach oben | arrow top pfeil hoch
+arrow-forward | Onward | Weiter | arrow next right pfeil nächste rechts
+north-east | Outgoing | Hinaus | arrow external up pfeil extern
+join | Together | Zusammen | overlap venn both gemeinsam schnittmenge
+filter-vintage | Blossom | Blüte | flower ornament blume verzierung
+sentiment-neutral | Neutral face | Neutrales Gesicht | meh face emoji
+sentiment-dissatisfied | Complaints | Beschwerden | sad unhappy face traurig unzufrieden reklamation
+skull | Skull | Totenkopf | danger death dead gefahr tod
+heart-broken | Lost customers | Verlorene Kunden | churn cancel broken heart kündigung herz
+swords | Swords | Schwerter | battle competitors fight kampf wettbewerber
+token | Token | Marke mit Muster | crypto coin hexagon münze

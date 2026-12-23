@@ -3,7 +3,7 @@
 	"name": "wow.sidebar",
 	"version": "0.1.0",
 	"title": "Wow Sidebar",
-	"description": "Pin projects to a row of icons in the sidebar and switch between them.",
+	"description": "Pin projects to a row of icons in the sidebar, switch between them, and see what is unread.",
 	"icon": "keep",
 	"requires": ["pi.coding", "pi.preferences", "pi.sessions"]
 }

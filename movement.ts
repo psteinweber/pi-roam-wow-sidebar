@@ -1,8 +1,9 @@
 // What a switch does to the page beside changing the view: each view's own scroll position, and the short slide.
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import type { View } from "./pin-list.ts";
+import { UNREAD, type View } from "./pin-list.ts";
 import type { ShownPin } from "./pins.ts";
+import { ROW } from "./row-place.tsx";
 
 const SLIDE_MS = 180;
 const SLIDE_PX = 20;
@@ -17,7 +18,7 @@ export function useMovement(
 	const now = useRef(view);
 	const order = useRef<readonly View[]>([]);
 	useLayoutEffect(() => {
-		order.current = [null, ...pins.map(({ workspace }) => workspace)];
+		order.current = [null, UNREAD, ...pins.map(({ workspace }) => workspace)];
 	}, [pins]);
 	useLayoutEffect(() => {
 		const scroller = scrollerOf(frame.current);
@@ -90,31 +91,32 @@ let slow = false;
 /** Answers what ends it early. */
 function slide(frame: HTMLElement | null, direction: 1 | -1): () => void {
 	const shown = frame?.querySelector(":scope > [data-wow-sidebar-seen]");
-	// "+ New" and Search stay where they are. Without Pi Roam's mark on the list, everything slides.
-	const list = shown?.querySelector("[data-coding-browse]") ?? shown;
+	// "+ New", Search and the row stay where they are.
+	const lists = shown?.querySelectorAll(`[data-coding-browse] > :not([data-coding-section="${ROW.part}"])`) ?? [];
 	const start = performance.now();
 	const moving =
 		slow || matchMedia("(prefers-reduced-motion: reduce)").matches
-			? undefined
-			: list?.animate(
-					[
-						{ transform: `translateX(${direction * SLIDE_PX}px)`, opacity: 0.3 },
-						{ transform: "none", opacity: 1 },
-					],
-					{ duration: SLIDE_MS, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
+			? []
+			: [...lists].map((list) =>
+					list.animate(
+						[
+							{ transform: `translateX(${direction * SLIDE_PX}px)`, opacity: 0.3 },
+							{ transform: "none", opacity: 1 },
+						],
+						{ duration: SLIDE_MS, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
+					),
 				);
 	// It waits for the first picture of a long list, which would swallow its first steps.
-	moving?.pause();
+	for (const each of moving) each.pause();
 	let next = requestAnimationFrame(() => {
 		next = requestAnimationFrame(() => {
 			slow = performance.now() - start > SMOOTH_MS;
-			if (slow) moving?.cancel();
-			else moving?.play();
+			for (const each of moving) slow ? each.cancel() : each.play();
 		});
 	});
 	return () => {
 		cancelAnimationFrame(next);
-		moving?.cancel();
+		for (const each of moving) each.cancel();
 	};
 }
 

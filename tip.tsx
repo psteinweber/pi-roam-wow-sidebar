@@ -3,7 +3,12 @@
 import { Tooltip } from "@earendil-works/elanor-react";
 import type { ReactElement, ReactNode } from "react";
 
-export function Tip(props: { readonly text: string; readonly button: ReactElement; readonly children: ReactNode }) {
+export function Tip(props: {
+	readonly text: string;
+	readonly button: ReactElement;
+	readonly children: ReactNode;
+	readonly side?: "top" | "bottom";
+}) {
 	return (
 		<Tooltip.Root
 			onOpenChange={(_, details) => {
@@ -13,7 +18,7 @@ export function Tip(props: { readonly text: string; readonly button: ReactElemen
 		>
 			<Tooltip.Trigger render={props.button}>{props.children}</Tooltip.Trigger>
 			<Tooltip.Portal>
-				<Tooltip.Positioner side="top">
+				<Tooltip.Positioner side={props.side ?? "top"}>
 					<Tooltip.Popup>{props.text}</Tooltip.Popup>
 				</Tooltip.Positioner>
 			</Tooltip.Portal>

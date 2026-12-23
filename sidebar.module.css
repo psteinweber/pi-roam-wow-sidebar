@@ -1,24 +1,70 @@
-/* The row stands on the same columns as Pi Roam's own rows and foot (`--rail-…`, set by its sidebar and its drawer). */
-.row,
-.first {
-	--pin-size: 1.75rem;
+/*
+ * The row stands on the same columns as Pi Roam's own rows (`--rail-…`, set by its sidebar and its drawer): its first
+ * icon below New's and Search's, its plus above the rows' menus. All its cells are equally wide.
+ */
+.row {
+	--pitch: 35px;
+	--high: 40px;
+	--plus-from-end: calc(var(--rail-row-end, 0.5rem) + 10px);
 
 	box-sizing: border-box;
-	/* Apart from a list that ends right above. */
-	margin-block-start: var(--semantic-dimension-space-gap-x-small);
-	min-block-size: var(--pin-size);
 	min-inline-size: 0;
-	/* An icon's own space inside its button. */
-	--pin-inset: calc((var(--pin-size) - var(--semantic-dimension-size-icon)) / 2);
-
-	padding-inline: calc(var(--rail-inset, 0.75rem) + var(--rail-row-start, 0.5rem) - var(--pin-inset))
-		calc(var(--rail-inset, 0.75rem) + var(--rail-row-end, 0.5rem) - var(--pin-inset));
+	min-block-size: var(--high);
 }
 
 .row {
 	display: flex;
 	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	padding-inline: calc(var(--rail-row-start, 1.25rem) + 10px - var(--pitch) / 2)
+		calc(var(--plus-from-end) - var(--pitch) / 2);
+}
+
+/*
+ * New, Search and the row stay while the list scrolls below them. Not in a low window, where they would leave no room for
+ * it.
+ */
+@media (height >= 30rem) {
+	.views [data-coding-rail-actions] {
+		position: sticky;
+		z-index: 3;
+		inset-block-start: 0;
+	}
+
+	/* `row-place.tsx` says how far from the top. */
+	.views [data-coding-section="wow.sidebar.row"] {
+		position: sticky;
+		z-index: 2;
+	}
+}
+
+/* Their ground, from edge to edge, and one thin line below the row. */
+.place {
+	position: relative;
+	isolation: isolate;
+}
+
+.views [data-coding-rail-actions]::before,
+.place::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset-block: calc(-1 * var(--semantic-dimension-space-gap-small)) 0;
+	inset-inline: calc(-1 * var(--rail-inset, 0px));
+	background: var(--semantic-color-background-canvas);
+}
+
+.place::before {
+	border-block-end: 1px solid var(--semantic-color-border-secondary);
+}
+
+/* What gets the focus in the list stops below them. */
+.views [data-coding-item] :is(a, button) {
+	scroll-margin-block-start: 8.5rem;
+}
+
+/* Nothing pinned yet. */
+.pins:empty {
+	display: none;
 }
 
 /* Only the pins scroll. The fades show that there are more. */
@@ -26,7 +72,6 @@
 	position: relative;
 	display: flex;
 	flex: 1;
-	gap: var(--semantic-dimension-space-gap-x-small);
 	min-inline-size: 0;
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
@@ -98,38 +143,136 @@
 }
 
 .icon {
-	block-size: var(--pin-size);
-	inline-size: var(--pin-size);
+	block-size: var(--high);
+	inline-size: var(--pitch);
+}
+
+/* What is chosen stands on its tile, the same as in the tree. */
+.cell {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 24px;
+	block-size: 24px;
+	border-radius: 6px;
+}
+
+.icon[aria-pressed="true"] {
+	color: var(--semantic-color-text-primary);
+}
+
+.icon[aria-pressed="true"] > .cell {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.icon[aria-pressed="true"][data-wow-sidebar-color] > .cell {
+	background: color-mix(in oklab, var(--wow-sidebar-tint) 15%, transparent);
 }
 
 .icon > svg,
 .choice > svg {
+	flex: none;
 	block-size: var(--semantic-dimension-size-icon);
 	inline-size: var(--semantic-dimension-size-icon);
 }
 
-.icon[aria-pressed="true"],
+.face {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* In whole pixels: `fit.ts` counts on it. */
+.face > svg {
+	flex: none;
+	block-size: 24px;
+	inline-size: 24px;
+}
+
+/* The colours, under a name of the plugin's own: a page has one list of registered properties. One lightness each for light and dark, so that all read equally well, also as a letter. */
+[data-wow-sidebar-color] {
+	color: var(--wow-sidebar-tint);
+}
+
+[data-wow-sidebar-color="red"] {
+	--wow-sidebar-tint: light-dark(oklch(51% 0.17 25), oklch(75% 0.13 25));
+}
+
+[data-wow-sidebar-color="orange"] {
+	--wow-sidebar-tint: light-dark(oklch(51% 0.13 48), oklch(77% 0.13 55));
+}
+
+[data-wow-sidebar-color="yellow"] {
+	--wow-sidebar-tint: light-dark(oklch(50% 0.1 85), oklch(82% 0.13 90));
+}
+
+[data-wow-sidebar-color="green"] {
+	--wow-sidebar-tint: light-dark(oklch(49% 0.12 148), oklch(77% 0.13 148));
+}
+
+[data-wow-sidebar-color="teal"] {
+	--wow-sidebar-tint: light-dark(oklch(49% 0.08 195), oklch(78% 0.1 195));
+}
+
+[data-wow-sidebar-color="blue"] {
+	--wow-sidebar-tint: light-dark(oklch(50% 0.13 245), oklch(76% 0.11 240));
+}
+
+[data-wow-sidebar-color="indigo"] {
+	--wow-sidebar-tint: light-dark(oklch(51% 0.18 275), oklch(74% 0.12 275));
+}
+
+[data-wow-sidebar-color="purple"] {
+	--wow-sidebar-tint: light-dark(oklch(51% 0.18 308), oklch(76% 0.13 308));
+}
+
+[data-wow-sidebar-color="pink"] {
+	--wow-sidebar-tint: light-dark(oklch(51% 0.17 355), oklch(77% 0.13 355));
+}
+
+[data-wow-sidebar-color="brown"] {
+	--wow-sidebar-tint: light-dark(oklch(48% 0.06 50), oklch(73% 0.055 60));
+}
+
 .choice[aria-pressed="true"] {
 	background: var(--semantic-color-background-fill-ghost-neutral-active);
 	color: var(--semantic-color-text-primary);
 }
 
 @media (hover: hover) {
-	:is(.icon, .choice):hover:not([aria-pressed="true"]) {
+	.choice:hover:not([aria-pressed="true"]) {
 		background: var(--semantic-color-background-fill-ghost-neutral-hover);
 		color: var(--semantic-color-text-primary);
 	}
+
+	/* An edge, no ground: that is for what is chosen. */
+	.icon:hover:not([aria-pressed="true"]) > .cell {
+		box-shadow: inset 0 0 0 1px var(--semantic-color-border-primary);
+	}
 }
 
-/* Inside its edge: the scrolling row would cut a ring around it. */
-:is(.icon, .choice):focus-visible {
+.icon:focus-visible {
+	outline: none;
+}
+
+.icon:focus-visible > .cell {
+	outline: 2px solid var(--semantic-color-focus-ring, var(--semantic-color-icon-information));
+	outline-offset: 2px;
+}
+
+/* Inside its edge: the scrolling list would cut a ring around it. */
+:is(.choice, .color):focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
 }
 
-.icon[data-lifted] {
+.icon[data-lifted] > .cell {
 	background: var(--semantic-color-background-surface);
 	box-shadow: var(--semantic-shadow-popup);
+}
+
+.icon[data-lifted] {
 	cursor: grabbing;
 }
 
@@ -145,15 +288,15 @@
 }
 
 /* The one shown is in full colour. */
-.icon:not([aria-pressed="true"], :hover, [data-lifted]) > .emoji {
+.icon:not([aria-pressed="true"], :hover, [data-lifted]) .emoji {
 	filter: grayscale(0.7);
 	opacity: 0.75;
 }
 
 .dot {
 	position: absolute;
-	inset-block-start: 3px;
-	inset-inline-end: 3px;
+	inset-block-start: -1px;
+	inset-inline-end: -1px;
 	block-size: 6px;
 	inline-size: 6px;
 	border-radius: var(--semantic-dimension-radius-full);
@@ -161,31 +304,108 @@
 	box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
 }
 
-.first {
-	padding-inline-start: var(--rail-inset, 0.75rem);
-}
-
+/* In the first pin's place, on the way to the end of the row. */
 .hint {
-	justify-content: flex-start;
-	gap: var(--semantic-dimension-space-control-gap-large);
-	inline-size: 100%;
-	padding-inline-start: var(--rail-row-start, 0.5rem);
+	flex: 0 1 auto;
+	gap: 6px;
+	min-inline-size: 0;
+	margin-inline-end: auto;
+	padding-inline: 6px;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-secondary);
 }
 
+.news {
+	fill: var(--semantic-color-icon-information);
+}
+
+/* As near to its rows as any place. */
 .title {
-	padding-block-end: var(--semantic-dimension-space-gap-x-small);
+	margin-block-end: calc(-1 * var(--semantic-dimension-space-gap-small));
 }
 
 .title a span {
+	color: var(--semantic-color-text-primary);
 	font-weight: 600;
 }
 
 .picker {
 	--choice-size: 2rem;
 
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	box-sizing: border-box;
+	max-block-size: var(--available-height);
 	padding: var(--semantic-dimension-space-padding-small);
+	overflow: hidden;
+}
+
+.colors {
+	display: flex;
+	justify-content: space-between;
+}
+
+.color {
+	position: relative;
+	display: inline-flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	block-size: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	cursor: pointer;
+}
+
+.color::before {
+	content: "";
+	box-sizing: border-box;
+	block-size: 0.875rem;
+	inline-size: 0.875rem;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--wow-sidebar-tint, transparent);
+}
+
+.color:not([data-wow-sidebar-color])::before {
+	border: 1.5px solid var(--semantic-color-icon-secondary);
+}
+
+.color[aria-pressed="true"]::before {
+	outline: 2px solid var(--wow-sidebar-tint, var(--semantic-color-icon-secondary));
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.color:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+/* Always as high, so that nothing moves while a search finds more or less. */
+.library {
+	flex: 0 1 17rem;
+	min-block-size: 6rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-gutter: stable;
+}
+
+.group {
+	/* What is further down is laid out once it is scrolled to. */
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 12rem;
+}
+
+.group > h3 {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-x-small)
+		var(--semantic-dimension-space-padding-x-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
 }
 
 .grid {
@@ -199,33 +419,9 @@
 	inline-size: var(--choice-size);
 }
 
-/* A quiet line below the icons. */
-.other {
-	display: flex;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
-	margin-block-start: var(--semantic-dimension-space-gap-x-small);
-	padding-inline: var(--semantic-dimension-space-padding-small);
-}
-
-.other > input {
-	flex: 1;
-	min-inline-size: 0;
-	padding: var(--semantic-dimension-space-padding-x-small) 0;
-	border: 0;
-	outline: 0;
-	background: transparent;
-	color: var(--semantic-color-text-primary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
-.other > input::placeholder {
-	color: var(--semantic-color-text-secondary);
-}
-
-.other:focus-within {
-	border-radius: var(--semantic-dimension-radius-small);
-	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+/* The icons show the chosen colour before one is chosen. */
+.library[data-wow-sidebar-color] .choice {
+	color: inherit;
 }
 
 .choices {
@@ -248,31 +444,36 @@
 
 /* A finger needs more room. */
 @media (width < 48rem) {
-	.row,
-	.first {
-		--pin-size: 2.5rem;
+	.row {
+		--pitch: 37px;
+		--high: 44px;
+		--plus-from-end: 24px;
 	}
 
 	.picker {
-		--choice-size: min(2.5rem, (100vw - 3rem) / 8);
+		--choice-size: min(2.5rem, (100vw - 4rem) / 8);
 	}
 
 	.emoji {
 		font-size: 1.25rem;
 	}
 
-	.dot {
-		inset-block-start: 6px;
-		inset-inline-end: 6px;
+	.title .emoji {
+		font-size: 1rem;
 	}
 
-	:is(.title, .other) .emoji {
-		font-size: 1rem;
+	.color {
+		block-size: 2.25rem;
+	}
+
+	.color::before {
+		block-size: 1.125rem;
+		inline-size: 1.125rem;
 	}
 }
 
 @media (forced-colors: active) {
-	.icon[aria-pressed="true"],
+	.icon[aria-pressed="true"] > .cell,
 	.choice[aria-pressed="true"] {
 		outline: 1px solid Highlight;
 	}

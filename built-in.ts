@@ -1,39 +1,26 @@
-// Puts the plugin's own views around Pi Roam's rail and its foot, which go on drawing everything themselves.
+// Puts the plugin's own view around Pi Roam's rail, which goes on drawing everything itself.
 //
-// Pi Roam lets a plugin replace either, but doesn't hand the replacement the view it replaces. So this reads both from the
-// registry of components before it contributes anything. If one isn't there, nothing is replaced: the normal sidebar.
+// Pi Roam lets a plugin replace it, but doesn't hand the replacement the view it replaces. So this reads it from the
+// registry of components before it contributes anything. If it isn't there, nothing is replaced: the normal sidebar.
 
 import { contribute } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf } from "@earendil-works/pi-roam/v1/web";
-import {
-	type RailFootModel,
-	RailFootView,
-	type RailModel,
-	RailRowView,
-	RailView,
-} from "@earendil-works/pi-roam/v1/web/coding";
+import { type RailModel, RailRowView, RailView } from "@earendil-works/pi-roam/v1/web/coding";
 import type { ComponentEntry, ComponentToken } from "@earendil-works/pi-roam/v1/web/kit";
 import type { ComponentType } from "react";
 import { wowSidebarPlugin } from "./plugin.ts";
 
 export type Rail = ComponentType<{ readonly model: RailModel }>;
-export type Foot = ComponentType<{ readonly model: RailFootModel }>;
 
-/** Both views as Pi Roam draws them. */
-export type BuiltIn = { readonly rail: Rail; readonly foot: Foot };
-
-/** Marks the plugin's own views, so that a new version of it never goes around the one it takes over from. */
+/** Marks the plugin's own view, so that a new version of it never goes around the one it takes over from. */
 const OWN = Symbol.for("wow.sidebar.own");
 
 type Found = ReadonlyMap<string, { readonly value: ComponentEntry }>;
 
 const NONE: readonly ComponentEntry[] = [];
 
-/** Contributes what `wrap` makes of the built-in views in their place. */
-export function aroundBuiltIn(
-	host: Parameters<typeof contribute>[0],
-	wrap: (builtIn: BuiltIn) => { readonly rail: Rail; readonly foot: Foot },
-): void {
+/** Contributes what `wrap` makes of the built-in rail in its place. */
+export function aroundBuiltIn(host: Parameters<typeof contribute>[0], wrap: (builtIn: Rail) => Rail): void {
 	contribute(host, wowSidebarPlugin.id("around"), (self) => {
 		const components = self.registry(Components);
 		const entries = self.writable(NONE);
@@ -42,7 +29,7 @@ export function aroundBuiltIn(
 		let row: unknown;
 		let wrapped = false;
 		const follow = (now: Found) => {
-			const [rail, foot, latest] = [viewOf(now, RailView), viewOf(now, RailFootView), viewOf(now, RailRowView)];
+			const [rail, latest] = [viewOf(now, RailView), viewOf(now, RailRowView)];
 			if (wrapped) {
 				if (latest !== row) {
 					wrapped = false;
@@ -50,15 +37,12 @@ export function aroundBuiltIn(
 				}
 				return;
 			}
-			if (rail === undefined || foot === undefined) return;
+			if (rail === undefined) return;
 			row = latest;
 			wrapped = true;
-			const own = wrap({ rail, foot });
-			for (const view of [own.rail, own.foot]) Object.defineProperty(view, OWN, { value: true });
-			entries.set([
-				componentOf(RailView, own.rail, { replaces: true }),
-				componentOf(RailFootView, own.foot, { replaces: true }),
-			]);
+			const own = wrap(rail);
+			Object.defineProperty(own, OWN, { value: true });
+			entries.set([componentOf(RailView, own, { replaces: true })]);
 		};
 		// Before the first page is drawn, then at every change.
 		self.open(

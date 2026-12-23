@@ -1,8 +1,8 @@
-// What a pin shows: one of the plugin's line icons, the person's emoji, else the start of its name. Pure.
+// What stands for a place: a line icon, the person's emoji, else (for a pin) the start of its name. Pure.
 
 /**
- * The icons to choose from, in their order, each with the emoji it is stored as. Never change or reuse an emoji here:
- * people's pins hold it.
+ * The first icons, each with the emoji it is stored as. Never change or reuse an emoji here: people's pins hold it. New
+ * icons go in the library (`library.ts`), which is stored in another way.
  */
 export const ICONS = {
 	// Business
@@ -64,14 +64,20 @@ const byStored: ReadonlyMap<string, IconName> = new Map(ICON_NAMES.map((name) =>
 
 const EMOJI = /\p{Emoji_Presentation}|\ufe0f/u;
 
+/** An icon of the library as it is stored: a name. It only ever goes in a look (`own.ts`), beside its outline. */
+export const librarySymbol = (symbol: string): string => `:${symbol}`;
+export const isLibrarySymbol = (stored: string | undefined): boolean => /^:[a-z0-9-]+$/.test(stored ?? "");
+
 export type Face =
 	| { readonly kind: "icon"; readonly name: IconName }
+	| { readonly kind: "outline"; readonly outline: string }
 	| { readonly kind: "emoji"; readonly emoji: string }
 	| { readonly kind: "letters" };
 
-/** What a stored icon shows. One this version doesn't know is the letter. */
-export function faceOf(stored: string | undefined): Face {
+/** What a stored icon shows, for one of the library with its `outline`. One this version doesn't know is the letter. */
+export function faceOf(stored: string | undefined, outline?: string): Face {
 	if (stored === undefined) return { kind: "letters" };
+	if (isLibrarySymbol(stored)) return outline === undefined ? { kind: "letters" } : { kind: "outline", outline };
 	const name = byStored.get(stored);
 	if (name !== undefined) return { kind: "icon", name };
 	// Marked, but not known: an icon of a later version.
