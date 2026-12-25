@@ -43,7 +43,8 @@ export function switchCommands(self: FacetSelf): void {
 }
 
 type Props = {
-	readonly pins: readonly ShownPin[];
+	/** Beside All and Unread, in the order of the row. */
+	readonly pins: readonly Pick<ShownPin, "workspace" | "name">[];
 	readonly view: View;
 	readonly choose: (view: View) => void;
 };

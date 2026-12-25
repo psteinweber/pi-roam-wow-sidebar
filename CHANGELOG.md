@@ -2,6 +2,10 @@
 
 ### Added
 
+- **Spaces**: lists of your own in the row, with sessions, folders, documents and widgets in your order. Nothing is moved.
+- **A calm list** in place of the tree: large rows for sessions, each with a shape of its own, folders as small grey
+  headings that fold, documents on a square tile, and nothing indented. **+** on every heading starts a session there. Choose
+  **Preferences, Sidebar list** in your settings to go back to the tree.
 - **Unread** in the row: all unread sessions as one list, however deep they are, each with where it is.
 - **Mute** in the menu of every session, project and folder: no unread dot, and not in that list. All else stays.
 - Over 600 line icons in Pi Roam's own style, in groups, with a search that knows everyday words in English and German.

@@ -185,7 +185,7 @@ describe("the tree", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		);
 		// The plus is above the middle of the menus' ⋯.
 		const end = await box(`${SEEN} [data-coding-item] [aria-haspopup]`);
-		const plus = (await box(`${ROW} [aria-label='Pin a project'] svg`)).middle;
+		const plus = (await box(`${ROW} [data-wow-sidebar-plus] svg`)).middle;
 		assert.ok(Math.abs(plus - end.middle) <= 1, `${plus}, ${end.middle}`);
 		await w.browser.size({ width: 1000, height: 560, phone: false });
 		const scroller = `document.querySelector("[data-wow-sidebar-rail]").parentElement.closest("[data-coding-rail-scroll]")`;
@@ -230,8 +230,9 @@ describe("the tree", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + width / 2, y: y + height / 2 });
 		await w.wait(`document.querySelector('${other}').matches(":hover")`);
 		const hovered = await cell(other);
-		assert.equal(hovered[0], rest[0]);
-		assert.notEqual(hovered[1], rest[1]);
+		assert.notEqual(hovered[0], rest[0]);
+		assert.notEqual(hovered[0], ground);
+		assert.equal(hovered[1], rest[1]);
 		await w.click(`${ROW} [aria-label='All projects']`);
 		await w.wait(shown("Shop"));
 	});

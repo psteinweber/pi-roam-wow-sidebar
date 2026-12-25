@@ -2,7 +2,10 @@
 // PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN. They land in PI_ROAM_SHOTS, else /tmp/pi-roam-shots/. The numbered
 // `frame-` ones are the steps of a switch, the `docs-` ones are the README's.
 import { it } from "node:test";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
+import { makeThing, Things } from "@earendil-works/pi-roam/v1/server";
 import { BROWSER_SKIP, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import { ICON_NAMES, type IconName, storedIcon } from "../icons.ts";
 import { COLORS } from "../looks.ts";
@@ -217,9 +220,6 @@ it("takes the pictures of the tree", { skip: BROWSER_SKIP, timeout: 120_000 }, a
 		await w.pin(["Kitchen", "Marketing", "Newsletter", "Office Move"].map(at));
 		await w.wait(`document.querySelectorAll("[data-wow-sidebar-seen] [data-wow-sidebar-place]").length === 6`);
 		await w.shot("new-tree", 304);
-		await w.browser.size({ ...TALL, height: 700 });
-		await w.shot("docs-tree", 304);
-		await w.browser.size(TALL);
 		await w.browser.colorScheme("dark");
 		await w.shot("new-tree-dark", 304);
 		await w.browser.colorScheme("light");
@@ -228,9 +228,6 @@ it("takes the pictures of the tree", { skip: BROWSER_SKIP, timeout: 120_000 }, a
 		await w.browser.colorScheme("dark");
 		await w.shot("unread-dark", 304);
 		await w.browser.colorScheme("light");
-		await w.browser.size({ ...TALL, height: 400 });
-		await w.shot("docs-unread", 304);
-		await w.browser.size(TALL);
 		await w.mute([{ workspace: w.pi, muted: true }]);
 		await w.shot("unread-none", 304);
 		await w.mute([
@@ -260,10 +257,9 @@ it("takes the pictures of the tree", { skip: BROWSER_SKIP, timeout: 120_000 }, a
 
 it("takes the README's pictures", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
 	const SIDEBAR = 303;
-	const DRAWER = 320;
-	const w = await world({ viewport: { width: 1100, height: 520, phone: false } });
+	const w = await world({ viewport: { width: 1100, height: 520, phone: false }, listing: "calm" });
 	try {
-		const { bakery, club, events, fair, session } = await gardenAndBakery(w);
+		const { bakery, club, fair, session } = await gardenAndBakery(w);
 		const library = await w.project("Reading Room");
 		await w.session(library, "Book the speakers");
 		await w.unread(session.checkout, true);
@@ -282,27 +278,173 @@ it("takes the README's pictures", { skip: BROWSER_SKIP, timeout: 120_000 }, asyn
 		await w.open(APP);
 		await w.wait(`document.querySelectorAll("[data-wow-sidebar-pin]").length === 4`);
 		await w.click(pinButton(club));
-		const fold = `[...document.querySelectorAll('[data-coding-fold="${events}"]')].find((f) => f.checkVisibility())`;
-		await w.wait(`${fold} !== undefined`);
-		await w.browser.evaluate(`${fold}.click()`);
 		await w.wait(`document.querySelector("[data-wow-sidebar-unread]") !== null`);
 		await w.shot("docs-sidebar", SIDEBAR);
-		await w.browser.colorScheme("dark");
-		await w.shot("docs-dark", SIDEBAR);
-		await w.browser.colorScheme("light");
 		await w.click(pinButton(club), "right");
 		await w.wait(`document.querySelector("[role=menuitem]") !== null`);
 		await w.click("[role=menuitem]");
 		await w.wait(`document.querySelectorAll("[data-wow-sidebar-icons] section").length > 5`);
 		await w.shot("docs-icons", SIDEBAR);
-		await w.press("Escape", "Escape", 27);
-		await w.browser.size({ ...PHONE, height: 600 });
-		await w.browser.reload();
-		await w.wait(`document.querySelector("[data-coding-rail-open]") !== null`);
-		await w.click("[data-coding-rail-open]");
-		await w.browser.settled(pinButton(club));
-		await w.shot("docs-phone", DRAWER);
 	} finally {
 		await w.end();
 	}
 });
+
+it("takes the README's pictures of the list", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
+	const w = await world({ viewport: { width: 900, height: 860, phone: false }, listing: "calm" });
+	try {
+		const { at } = await planted(w, {
+			Kitchen: {
+				"Sourdough test bake": 34,
+				"Oven maintenance plan": 1500,
+				Recipes: { Cakes: { "Lemon tart": 400, "Gingerbread house": 1700 } },
+				Suppliers: { "Compare flour prices": 200 },
+			},
+			Marketing: {
+				Campaigns: { "Photos for the new menu": "unread", "Loyalty card design": 50 },
+				Newsletter: { "December issue": 95 },
+				Press: { "Local radio spot": 260 },
+			},
+			"Office Move": { Keys: { "Who has a key": 5000 } },
+			People: {},
+		});
+		await w.look([
+			{ workspace: at("Kitchen"), icon: storedIcon("food"), color: "orange" },
+			{ workspace: at("Marketing"), icon: storedIcon("marketing"), color: "pink" },
+			{ workspace: at("People"), icon: storedIcon("people"), color: "teal" },
+		]);
+		await w.mute([{ workspace: at("Suppliers"), muted: true }]);
+		await w.pin([at("Kitchen"), at("Marketing")]);
+		await w.open(APP);
+		for (const name of ["Kitchen", "Marketing", "Office Move"]) {
+			await w.wait(`document.querySelector('[data-wow-sidebar-fold="${at(name)}"]') !== null`);
+			await w.browser.evaluate(
+				`document.querySelector('[data-wow-sidebar-seen] [data-wow-sidebar-fold="${at(name)}"]').click()`,
+			);
+		}
+		await w.wait(`document.querySelector('[data-coding-row="${at("Who has a key")}"]') !== null`);
+		await w.shot("docs-list", 304);
+		await w.browser.colorScheme("dark");
+		await w.shot("docs-dark", 304);
+		await w.browser.colorScheme("light");
+		await w.browser.size({ ...PHONE, height: 760 });
+		await w.browser.reload();
+		await w.wait(`document.querySelector("[data-coding-rail-open]") !== null`);
+		await w.click("[data-coding-rail-open]");
+		await w.browser.settled(pinButton(at("Kitchen")));
+		await w.shot("docs-phone", 320);
+		await w.unread(at("Lemon tart"), true);
+		await w.browser.size({ width: 900, height: 400, phone: false });
+		await w.browser.reload();
+		await w.wait(`document.querySelector("[data-wow-sidebar-unread-switch=some]") !== null`);
+		await w.click("[data-wow-sidebar-unread-switch]");
+		await w.wait(`document.querySelectorAll("[data-wow-sidebar-unread-item]").length === 2`);
+		await w.shot("docs-unread", 304);
+	} finally {
+		await w.end();
+	}
+});
+
+it(
+	"takes the pictures of a space, also with the pointer on things",
+	{ skip: BROWSER_SKIP, timeout: 120_000 },
+	async () => {
+		const w = await world({ viewport: { width: 900, height: 560, phone: false }, listing: "calm" });
+		try {
+			const { at } = await planted(w, {
+				"+Marketing": { "Launch planner": 12, "Newsletter writer": 130 },
+				"+Shop": { "Price watcher": 65, "Order desk": 1500 },
+				"+Studio": { "Merge helper": "unread", "Bug sorter": 560 },
+				"+Finance": { "Budget keeper": 320 },
+			});
+			await w.look([
+				{ workspace: at("Marketing"), icon: storedIcon("marketing"), color: "pink" },
+				{ workspace: at("Shop"), icon: storedIcon("shop"), color: "green" },
+				{ workspace: at("Studio"), icon: storedIcon("code"), color: "blue" },
+				{ workspace: at("Finance"), icon: storedIcon("growth"), color: "yellow" },
+			]);
+			const document_ = await w.server.host.root(
+				async (ctx) =>
+					makeThing(
+						await ctx.get(Things, {}),
+						DocumentKind,
+						{
+							workspace: at("Shop"),
+							name: "Orders today",
+							input: {} as never,
+							by: { kind: "person", person: w.me.person },
+						},
+						ctx,
+					),
+				context,
+			);
+			const own = (name: string) => ({ workspace: at(name), own: true });
+			const items = [
+				own("Launch planner"),
+				{ workspace: at("Shop"), thing: document_.thing as never, own: true },
+				...["Price watcher", "Merge helper", "Newsletter writer", "Budget keeper", "Bug sorter"].map(own),
+			];
+			await w.space([
+				{ id: "space-pi", name: "Pi", icon: storedIcon("tools") },
+				{ id: "space-week", name: "My week", icon: storedIcon("calendar"), items },
+			]);
+			await w.pin(["Studio", "Shop", "Marketing"].map(at));
+			await w.open(w.at(at("Newsletter writer")));
+			await w.wait(`document.querySelector('${pinButton("space-week")}') !== null`);
+			await w.click(pinButton("space-week"));
+			await w.wait(`document.querySelectorAll("[data-wow-sidebar-seen] [data-wow-sidebar-line]").length === 7`);
+			await w.shot("docs-space", 304);
+			const seen = "[data-wow-sidebar-seen]";
+			const point = async (selector: string, name: string) => {
+				const { x, y, width, height } = await w.browser.evaluate<{
+					x: number;
+					y: number;
+					width: number;
+					height: number;
+				}>(
+					`(() => { const { x, y, width, height } = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.checkVisibility()).getBoundingClientRect(); return { x, y, width, height }; })()`,
+				);
+				await w.browser.call("Input.dispatchMouseEvent", {
+					type: "mouseMoved",
+					x: x + width / 2,
+					y: y + height / 2,
+				});
+				await new Promise((done) => setTimeout(done, 700));
+				await w.frame(`pointer-${name}`, 304);
+			};
+			await point(`${seen} [data-wow-sidebar-space-title]`, "title");
+			await point(`${seen} [data-coding-row="${at("Price watcher")}"]`, "agent");
+			await point(`${seen} [data-coding-row="${at("Newsletter writer")}"]`, "open");
+			await point(pinButton("space-pi"), "icon");
+			await w.click(`${seen} [data-wow-sidebar-space-title] button`);
+			await w.wait(`document.querySelectorAll("[role=menuitem]").length === 4`);
+			await point("[role=menuitem]", "menu");
+			await w.press("Escape", "Escape", 27);
+			await w.click(pinButton("space-pi"));
+			await w.shot("space-empty", 304);
+			await w.click(`${seen} [data-wow-sidebar-space] > button`);
+			await w.wait(`document.querySelectorAll("[data-wow-sidebar-choices] button").length > 5`);
+			await w.shot("space-add", 420);
+			await w.press("Escape", "Escape", 27);
+			await w.click(pinButton("space-week"));
+			await w.browser.colorScheme("dark");
+			await w.shot("space-dark", 304);
+			await w.browser.colorScheme("light");
+			await w.click(`${ROW} [aria-label='All projects']`);
+			for (const name of ["Marketing", "Shop"])
+				await w.browser.evaluate(
+					`(() => { const f = document.querySelector('${seen} [data-wow-sidebar-fold="${at(name)}"]'); if (f.ariaExpanded === "false") f.click(); })()`,
+				);
+			await point(`${seen} [data-coding-row="${at("Shop")}"]`, "heading");
+			await w.click(pinButton("space-week"));
+			await w.browser.size({ ...PHONE, height: 700 });
+			await w.browser.reload();
+			await w.wait(`document.querySelector("[data-coding-rail-open]") !== null`);
+			await w.click("[data-coding-rail-open]");
+			await w.browser.settled(pinButton("space-week"));
+			await w.shot("space-phone");
+		} finally {
+			await w.end();
+		}
+	},
+);

@@ -27,7 +27,17 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { type IconName, storedIcon } from "../icons.ts";
 import type { Color } from "../looks.ts";
-import { Looks, Mutes, type Pin, Pins, type StoredLook, type StoredMute } from "../own.ts";
+import {
+	Listing,
+	Looks,
+	Mutes,
+	type Pin,
+	Pins,
+	Spaces,
+	type StoredLook,
+	type StoredMute,
+	type StoredSpace,
+} from "../own.ts";
 import { pluginCopy } from "./plugin-copy.ts";
 
 export type World = Awaited<ReturnType<typeof world>>;
@@ -39,11 +49,13 @@ export const NAMES = `[...document.querySelectorAll("[data-coding-row-name]")].f
 export const TITLE = `[...document.querySelectorAll("[data-wow-sidebar-title] [data-coding-row-name]")].filter((n) => n.checkVisibility()).map((n) => n.textContent).join()`;
 export const pinButton = (workspace: string) => `[data-wow-sidebar-pin="${workspace}"]`;
 
-export async function world(options: Partial<OpenPageOptions> & { readonly plugin?: boolean } = {}) {
+export async function world(
+	options: Partial<OpenPageOptions> & { readonly plugin?: boolean; readonly listing?: "calm" | "tree" } = {},
+) {
 	const copy = await pluginCopy();
 	const folder = ids.folder(await mkdtemp(join(tmpdir(), "wow-sidebar-projects-")));
 	await mkdir(SHOTS, { recursive: true });
-	const { plugin = true, ...page } = options;
+	const { plugin = true, listing = "tree", ...page } = options;
 	const opened = await openPage({ plugins: plugin ? [copy.dir] : [], as: owner, viewport: DESKTOP, ...page }, context);
 	const { server, browser } = opened;
 	const me = opened.as;
@@ -74,6 +86,11 @@ export async function world(options: Partial<OpenPageOptions> & { readonly plugi
 			const { value } = await until(mine.current, ({ version }) => version > 0, within("the looks", ctx));
 			return value as readonly StoredLook[];
 		});
+	const list = (value: "calm" | "tree", who: PagePerson = me) =>
+		as(who, async (ctx) => {
+			await (await ctx.get(MyPreferences, { key: Listing.name })).set({ version: Listing.version, value }, ctx);
+		});
+	if (plugin) await list(listing);
 	const frame = async (name: string, width?: number) => {
 		const [w, h] = await browser.evaluate<[number, number]>("[innerWidth, innerHeight]");
 		const clip = { x: 0, y: 0, width: width ?? w, height: h, scale: 2 };
@@ -107,6 +124,19 @@ export async function world(options: Partial<OpenPageOptions> & { readonly plugi
 				await (await ctx.get(MyPreferences, { key: Looks.name })).set({ version: Looks.version, value }, ctx);
 			}),
 		me,
+		space: (spaces: readonly (Partial<StoredSpace> & Pick<StoredSpace, "id" | "name">)[], who: PagePerson = me) =>
+			as(who, async (ctx) => {
+				const value = spaces.map((each) => ({ folders: [], items: [], out: [], ...each }));
+				await (await ctx.get(MyPreferences, { key: Spaces.name })).set({ version: Spaces.version, value }, ctx);
+			}),
+		spacesOf: (who: PagePerson = me) =>
+			as(who, async (ctx) => {
+				const mine = await ctx.get(MyPreferences, { key: Spaces.name });
+				const { value } = await until(mine.current, ({ version }) => version > 0, within("the spaces", ctx));
+				return value as readonly StoredSpace[];
+			}),
+		/** The calm list, or Pi Roam's own tree. */
+		list,
 		pin: (pins: readonly (WorkspaceId | Pin)[], who: PagePerson = me) =>
 			as(who, async (ctx) => {
 				const value = pins.map((pin) => (typeof pin === "string" ? { workspace: pin } : pin));

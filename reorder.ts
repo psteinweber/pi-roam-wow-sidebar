@@ -51,7 +51,10 @@ export function useReorder(count: number, drop: (from: number, to: number) => vo
 				dropped.current = false;
 				if (button !== 0 || pointerType === "touch" || count < 2) return;
 				const cell = currentTarget.parentElement;
-				const beside = cell?.nextElementSibling ?? cell?.previousElementSibling;
+				// Another one of its group, which a line ends.
+				const beside = [cell?.nextElementSibling, cell?.previousElementSibling].find(
+					(each) => each && !each.matches("hr"),
+				);
 				if (!cell || !beside) return;
 				const step = Math.abs(beside.getBoundingClientRect().left - cell.getBoundingClientRect().left);
 				start.current = { x: clientX, step };

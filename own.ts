@@ -1,6 +1,18 @@
 // What the plugin's server and page parts share: a person's pins, looks and mutes, and which sessions put a dot on one. Data only.
 
-import { arr, bool, obj, opt, type Static, str, unread, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	arr,
+	bool,
+	type KindName,
+	obj,
+	oneOf,
+	opt,
+	type Static,
+	str,
+	ThingId,
+	unread,
+	WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { ReadAt, SessionSummary, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { wowSidebarPlugin } from "./plugin.ts";
 
@@ -59,6 +71,60 @@ export const Mutes = wowSidebarPlugin.preference("mutes", {
 	default: [],
 });
 export type StoredMute = Static<typeof Mutes.schema>[number];
+
+/** How the sidebar lists what there is: the calm list, or Pi Roam's own tree. */
+export const Listing = wowSidebarPlugin.preference("listing", {
+	version: 1,
+	schema: oneOf("calm", "tree"),
+	default: "calm",
+});
+export type StoredListing = Static<typeof Listing.schema>;
+
+/** The most spaces a person can have, and what each can hold. */
+export const SPACES_MAX = 20;
+export const ITEMS_MAX = 300;
+export const OUT_MAX = 300;
+export const NAME_MAX = 60;
+
+const IN_SPACE = { workspace: WorkspaceId, thing: opt(ThingId) };
+
+/**
+ * A person's spaces: lists of sessions and things in their own order. `folders` bring all that is in them; `items` is the
+ * order, with `own` for what the person put there by hand; `out` is what they took out although a folder brings it. Apart
+ * from the pins: older versions don't know it and leave it alone. Open, as the looks are.
+ */
+export const Spaces = wowSidebarPlugin.preference("spaces", {
+	version: 1,
+	schema: arr(
+		obj(
+			{
+				id: str({ min: 1, max: 64 }),
+				name: str({ min: 1, max: NAME_MAX }),
+				icon: opt(str({ min: 1, max: 64 })),
+				outline: opt(str({ min: 1, max: 6000 })),
+				folders: arr(WorkspaceId, { max: 50 }),
+				items: arr(obj({ ...IN_SPACE, own: opt(bool()) }, { open: true }), { max: ITEMS_MAX }),
+				out: arr(obj(IN_SPACE, { open: true }), { max: OUT_MAX }),
+			},
+			{ open: true },
+		),
+		{ max: SPACES_MAX },
+	),
+	default: [],
+});
+export type StoredSpace = Static<typeof Spaces.schema>[number];
+
+/**
+ * The things with a view of their own that Pi Roam comes with, by name: they are found in the picker of a space. Pi Roam
+ * answers this only to its owners; for others the page looks into each place.
+ */
+export const VIEWED = ["pi.html-widgets.widget", "pi.markdown-documents.document", "pi.canvas.board"] as const;
+export const Viewed = wowSidebarPlugin.selection("viewed", {
+	kinds: VIEWED.map((name) => ({ name: name as KindName })),
+	// Also in sessions, which "below" leaves out.
+	depth: "everything",
+	sort: [{ by: "touchedAt", dir: "desc" }],
+});
 
 /** The sessions anywhere in a place with an answer the person hasn't seen, by the same rule as Pi Roam's own mark. */
 export const Unread = wowSidebarPlugin.selection("unread", {

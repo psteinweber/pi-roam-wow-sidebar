@@ -62,10 +62,12 @@ export function detourTo(
 	chosen: View,
 	detour: Detour | undefined,
 	pins: readonly WorkspaceId[],
+	/** Whether it is in there. */
+	has: (view: WorkspaceId) => boolean = (view) => path.includes(view),
 ): Detour | undefined {
 	const view = detour === undefined ? chosen : detour.view;
 	// The top itself (Pi Roam's own settings, a person's page) is in no project.
-	if (path.length < 2 || view === null || view === UNREAD || path.includes(view)) return detour;
-	if (chosen !== null && path.includes(chosen)) return undefined;
+	if (path.length < 2 || view === null || view === UNREAD || has(view)) return detour;
+	if (chosen !== null && has(chosen)) return undefined;
 	return { view: path.findLast((workspace) => pins.includes(workspace)) ?? null };
 }

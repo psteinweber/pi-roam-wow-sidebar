@@ -11,8 +11,10 @@ import {
 	Mutes as MutesPreference,
 	type Pin,
 	Pins,
+	Spaces as SpacesPreference,
 	type StoredLook,
 	type StoredMute,
+	type StoredSpace,
 } from "./own.ts";
 import { type Change, useOwnList } from "./own-list.ts";
 import { added, removed, withIcon } from "./pin-list.ts";
@@ -43,6 +45,11 @@ export type MyPins = {
 	readonly mutes: Mutes | undefined;
 	/** `undefined` when they can't be changed now. */
 	readonly changeMutes: Change<StoredMute> | undefined;
+	/** Empty when they can't be kept now. */
+	readonly spaces: readonly StoredSpace[];
+	/** `undefined` when they can't be changed now. */
+	readonly changeSpaces: Change<StoredSpace> | undefined;
+	readonly spacesLoading: boolean;
 	readonly change: Change<Pin>;
 	readonly pin: (workspace: WorkspaceId, context: Context) => Promise<void>;
 	/** Its icon stays in the tree. */
@@ -56,6 +63,8 @@ const PendingLooks = page.pageSlot<readonly StoredLook[] | undefined>("pending-l
 
 const PendingMutes = page.pageSlot<readonly StoredMute[] | undefined>("pending-mutes", { initial: undefined });
 
+const PendingSpaces = page.pageSlot<readonly StoredSpace[] | undefined>("pending-spaces", { initial: undefined });
+
 const LOCATED = ["located"] as const;
 
 /** The person's pins below `root`, the place the sidebar starts at. */
@@ -68,6 +77,8 @@ export function usePins(root: WorkspaceId): MyPins {
 	} = useOwnList<StoredLook>(LooksPreference, PendingLooks);
 	const muted = useOwnList<StoredMute>(MutesPreference, PendingMutes);
 	const mutes = useMemo(() => (muted.state === "loading" ? undefined : mutesOf(muted.list)), [muted]);
+	const kept = useOwnList<StoredSpace>(SpacesPreference, PendingSpaces);
+	const changeSpaces = kept.state === "ready" ? kept.change : undefined;
 	const changeMutes = muted.state === "ready" ? muted.change : undefined;
 	const holds = useHeldEach(
 		Locate,
@@ -123,6 +134,9 @@ export function usePins(root: WorkspaceId): MyPins {
 			canLook,
 			mutes,
 			changeMutes,
+			spaces: kept.list,
+			changeSpaces,
+			spacesLoading: kept.state === "loading",
 		};
-	}, [pins, holds, pinsState, looksState, looks, canLook, mutes, changeMutes, root, edits]);
+	}, [pins, holds, pinsState, looksState, looks, canLook, mutes, changeMutes, kept, changeSpaces, root, edits]);
 }

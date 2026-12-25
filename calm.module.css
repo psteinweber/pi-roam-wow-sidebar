@@ -1,0 +1,772 @@
+/*
+ * The calm list. Sessions stand on Pi Roam's own columns (`--rail-…`): a shape in the middle of New's and Search's icons,
+ * then the name. Folders are one kind of small grey heading, from where the shapes start, however deep they are.
+ *
+ * Pi Roam's rows are found by their place in this plugin's own elements and by data attributes. The heights are the ones
+ * of `list.ts`. If Pi Roam's rows change one day, they look as it draws them, and all of them are drawn.
+ */
+.look {
+	--shape: 28px;
+	--behind-shape: 10px;
+	--row: 2.75rem;
+	--name: 0.9375rem;
+	/* 28px in all, with more air above the words than below: a heading goes with what follows. */
+	--heading: 1.5rem;
+	--above-heading: 0.3125rem;
+	--below-heading: -0.0625rem;
+	/* Its fill keeps clear of the line below, which may be filled too. */
+	--fill-inset: 2px;
+	--heading-name: 0.75rem;
+	--heading-start: calc(var(--middle) - var(--shape) / 2 + 2px);
+	/* At least 4.5:1, also below the pointer. */
+	--heading-color: color-mix(in oklab, var(--semantic-color-text-primary) 15%, var(--semantic-color-text-secondary));
+	--parent-color: color-mix(
+		in oklab,
+		var(--semantic-color-text-secondary) 93%,
+		var(--semantic-color-background-canvas)
+	);
+	/* The middle of Pi Roam's icons, from the start of a row. */
+	--middle: calc(var(--rail-row-start, 1.25rem) + 10px);
+	--names: calc(var(--middle) + var(--shape) / 2 + var(--behind-shape));
+}
+
+@media (width < 48rem) {
+	.look {
+		--shape: 32px;
+		--row: 3.25rem;
+		--name: 1rem;
+		/* 36px in all. */
+		--heading: 2.125rem;
+		--above-heading: 0.25rem;
+		--below-heading: -0.125rem;
+		--fill-inset: 4px;
+		--heading-name: 0.8125rem;
+	}
+}
+
+.shape {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+	--wow-sidebar-body: var(--wow-sidebar-tint, var(--semantic-color-icon-secondary));
+}
+
+.shape path {
+	fill: color-mix(in oklab, var(--wow-sidebar-body) 24%, var(--semantic-color-background-canvas));
+}
+
+.shape[data-tone="1"] path {
+	fill: color-mix(in oklab, var(--wow-sidebar-body) 19%, var(--semantic-color-background-canvas));
+}
+
+.shape[data-tone="2"] path {
+	fill: color-mix(in oklab, var(--wow-sidebar-body) 30%, var(--semantic-color-background-canvas));
+}
+
+/* The open one: a grey shape would be lost on the line's own grey. */
+.line.row > :first-child:has([data-active]) .shape path {
+	fill: color-mix(in oklab, var(--wow-sidebar-body) 42%, var(--semantic-color-background-canvas));
+}
+
+.shape :is(circle, rect) {
+	fill: var(--wow-sidebar-body);
+}
+
+/* As heavy as a shape, and clearly none: a square with an icon. */
+.thing {
+	--wow-sidebar-body: var(--wow-sidebar-tint, var(--semantic-color-icon-secondary));
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 86%;
+	block-size: 86%;
+	margin: 7%;
+	border-radius: 6px;
+	background: color-mix(in oklab, var(--wow-sidebar-body) 24%, var(--semantic-color-background-canvas));
+	color: var(--wow-sidebar-body);
+}
+
+.thing > svg {
+	inline-size: 70%;
+	block-size: 70%;
+}
+
+.calm {
+	display: block;
+}
+
+.calm > nav:last-child {
+	margin-block-start: 0.5rem;
+}
+
+.list {
+	display: flow-root;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.gap {
+	display: block;
+}
+
+.line {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.row {
+	display: block;
+}
+
+.row > :first-child {
+	block-size: var(--row);
+}
+
+.failed {
+	block-size: var(--row);
+	overflow: hidden;
+	padding-inline-start: var(--names);
+}
+
+.main,
+.sub,
+.top,
+.empties,
+.elsewhere {
+	block-size: var(--heading);
+	margin-block: var(--above-heading) var(--below-heading);
+	color: var(--heading-color);
+	font-size: var(--heading-name);
+}
+
+.main,
+.sub,
+.top {
+	isolation: isolate;
+	padding-inline-start: var(--heading-start);
+}
+
+/* The title of All and Unread: where a pin's own line is, and as it looks. */
+.viewTitle {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	block-size: var(--heading);
+	margin: 0;
+	margin-block: var(--above-heading) var(--below-heading);
+	padding-inline-start: var(--heading-start);
+	color: var(--heading-color);
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--heading-name);
+	font-weight: 400;
+	line-height: 1.4;
+}
+
+.apart {
+	display: flow-root;
+	margin-block-end: calc(-1 * var(--semantic-dimension-space-gap-small));
+}
+
+/* A pin's own line stands in a section above the list: without the room between the two. */
+.title {
+	margin-block-end: calc(var(--below-heading) - var(--semantic-dimension-space-gap-small));
+}
+
+.line:is(.main, .sub, .top)::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: var(--fill-inset) 0;
+	border-radius: inherit;
+}
+
+@media (hover: hover) {
+	.line:is(.main, .sub, .top):hover::before {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+
+	.line.row [data-coding-more]:hover::before {
+		background: transparent;
+	}
+
+	/* The line alone is filled: Pi Roam's own rows and buttons in it would each lay their fill on top. */
+	.line:is(.main, .sub, .top):hover > .heading > :first-child:hover,
+	.line:is(.main, .sub, .top):hover .step > :hover,
+	.line:is(.main, .sub, .top):hover > .heading [data-coding-more]:hover::before {
+		background: transparent;
+	}
+
+	.line.row [data-coding-more]:hover,
+	.line:is(.main, .sub, .top) > .heading [data-coding-more]:hover {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+/* A heading is filled as one line, also while it is pressed. */
+.line:is(.main, .sub, .top) :has(> a:active) {
+	background: transparent;
+}
+
+.line:is(.main, .sub, .top):has(a:active)::before,
+.line:is(.main, .sub, .top):has(> .heading [data-active])::before,
+.line.row > :first-child:has([data-active]):is(:hover, :not(:hover)) {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* In Unread: where a session is, below its name. */
+.look [data-wow-sidebar-unread-item] > span:last-child {
+	inset-block-end: 0.4375rem;
+	inset-inline-start: var(--names);
+	font-weight: 400;
+}
+
+/*
+ * As wide as its name wants: the folders before it give way first. The name is there twice, in Pi Roam's row and out of
+ * sight in `.behind`. Both keep the same room free at the end, so the fold is always right behind the name.
+ */
+.heading {
+	--fold: 0rem;
+	--bell: 0rem;
+	/* What Pi Roam draws at the end of the row, and the plus. */
+	--end: var(--rail-row-end, 0.5rem);
+	--marks: 0rem;
+	--dot: 0rem;
+	--menu: 0rem;
+	--free: calc(var(--end) + var(--marks) + var(--dot) + var(--menu));
+
+	position: relative;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	block-size: 100%;
+}
+
+.heading[data-marked] {
+	--marks: 1.5rem;
+}
+
+.heading:has([data-wow-sidebar-muted]) {
+	--bell: 1.25rem;
+}
+
+.heading:has([data-wow-sidebar-unread-inside]) {
+	--dot: 1.25rem;
+}
+
+.heading[data-folded] {
+	--fold: 1.25rem;
+}
+
+@media (width < 48rem) {
+	.heading {
+		--menu: 2.5rem;
+	}
+}
+
+@media (width < 48rem) {
+	.line :is(.heading, .step) [data-coding-more] {
+		min-block-size: 0;
+		block-size: 100%;
+		color: var(--parent-color);
+	}
+}
+
+@media (width >= 48rem) {
+	.line:is(:hover, :has(:focus-visible), :has([data-popup-open])) > .heading {
+		--dot: 0rem;
+		--fold: 1.25rem;
+		--menu: 3rem;
+	}
+
+	/* Its room is for the name until it shows. */
+	.line:not(:hover, :has(:focus-visible), :has([data-popup-open])) > .heading [data-coding-more] {
+		position: absolute;
+		inset-inline-end: 0;
+	}
+
+	.line:is(:hover, :has(:focus-visible), :has([data-popup-open])) > .heading:has(.plus) [data-coding-access] {
+		margin-inline-end: 1.5rem;
+	}
+
+	/* Pi Roam shows its ⋯ while its own row is pointed at. The fold and the plus lie on top of it. */
+	.line:hover > .heading span:has(> [data-coding-more]) {
+		opacity: 1;
+	}
+
+	.line:hover > .heading span:has(+ span > [data-coding-more]) {
+		opacity: 0;
+	}
+}
+
+.heading > :first-child {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	grid-template-columns: minmax(0, 1fr);
+	min-block-size: 0;
+	padding-inline: 0 calc(var(--free) + var(--bell) + var(--fold));
+	background: transparent;
+}
+
+.heading > :first-child > :last-child:not(a, :first-child) {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: var(--rail-row-end, 0.5rem);
+}
+
+/* While its name is a field. */
+.heading:has(input) > :first-child {
+	padding-inline-end: var(--rail-row-end, 0.5rem);
+}
+
+.heading:has(input) > :first-child > :last-child:not(:first-child),
+.heading:has(input) > :is(.behind, .plus) {
+	display: none;
+}
+
+.line :is(.heading, .step) [data-coding-row-name],
+.line .heading [data-coding-inert] > :last-child {
+	color: var(--heading-color);
+	font-size: var(--heading-name);
+	font-weight: 400;
+	line-height: 1.4;
+}
+
+.line .step [data-coding-row-name],
+.line[data-bare] .heading [data-coding-row-name],
+.between {
+	color: var(--parent-color);
+}
+
+.behind {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	block-size: 100%;
+	padding-inline-end: var(--free);
+	pointer-events: none;
+}
+
+/* The name once more. A letter from the style sheet is in nobody's search or clipboard. */
+.ghost {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--heading-name);
+	text-overflow: ellipsis;
+	visibility: hidden;
+	white-space: nowrap;
+}
+
+.ghost::before {
+	content: attr(data-name);
+}
+
+.behind > [role="img"] {
+	justify-content: flex-end;
+	inline-size: 1.25rem;
+	margin: 0;
+}
+
+.fold,
+.plus {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-icon-secondary);
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.fold {
+	inline-size: var(--fold);
+	block-size: 100%;
+	overflow: hidden;
+}
+
+.chevron {
+	display: inline-flex;
+}
+
+.chevron > svg {
+	inline-size: 16px;
+	block-size: 16px;
+	opacity: 0.8;
+}
+
+.chevron[data-folded] {
+	rotate: -90deg;
+}
+
+.fold:focus-visible,
+.plus:focus-visible,
+.quiet:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+/* Beside the menu's ⋯, and seen when it is. */
+.plus {
+	position: absolute;
+	z-index: 2;
+	inset-block: 0;
+	inset-inline-end: calc(var(--rail-row-end, 0.5rem) + 1.375rem);
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	margin-block: auto;
+	opacity: 0;
+}
+
+.plus > svg {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+.line:is(:hover, :has(:focus-visible), :has([data-popup-open])) .plus {
+	opacity: 1;
+}
+
+@media (hover: hover) {
+	.fold:hover .chevron > svg,
+	.plus:hover {
+		color: var(--semantic-color-text-primary);
+		opacity: 1;
+	}
+}
+
+/* A folder between: only its name. Its own ⋯ stays there, unseen, for its menu to open at. */
+.step {
+	position: relative;
+	display: inline-flex;
+	flex: 0 1000 auto;
+	align-items: center;
+	min-inline-size: 0;
+	block-size: 100%;
+}
+
+.step > :first-child {
+	display: flex;
+	position: relative;
+	align-items: center;
+	block-size: 100%;
+	min-block-size: 0;
+	min-inline-size: 0;
+	padding: 0;
+	background: transparent;
+}
+
+.step > :first-child > :last-child:not(a) {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	inline-size: 0;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
+@media (hover: hover) {
+	.step:hover [data-coding-row-name] {
+		text-decoration: underline;
+	}
+}
+
+.between {
+	flex: none;
+	padding-inline: 4px;
+}
+
+.dot {
+	flex: none;
+	display: inline-block;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	margin-inline: 0.375rem;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-icon-information);
+}
+
+.quiet {
+	display: inline-flex;
+	align-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	padding: 0;
+	padding-inline-start: var(--heading-start);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--parent-color);
+	font-family: inherit;
+	font-size: inherit;
+	text-align: start;
+}
+
+button.quiet {
+	cursor: pointer;
+}
+
+.quiet:not(:hover, :focus-visible) > .chevron:not([data-folded]) {
+	visibility: hidden;
+}
+
+@media (hover: hover) {
+	button.quiet:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+/* The label of Pi Roam's own Pinned group is a heading like any other. */
+.look [data-coding-pinned-label] {
+	min-block-size: var(--heading);
+	margin-block: var(--above-heading) var(--below-heading);
+	padding-inline-start: var(--heading-start);
+	color: var(--heading-color);
+	font-size: var(--heading-name);
+	font-weight: 400;
+}
+
+/* A space's title: as a pin's own line. One fill for the line, none for the button in it. */
+.spaceTitle {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	block-size: var(--heading);
+	margin-block: var(--above-heading) var(--below-heading);
+	padding-inline: var(--heading-start) var(--rail-row-end, 0.5rem);
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--heading-color);
+}
+
+.spaceTitle::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: var(--fill-inset) 0;
+	border-radius: inherit;
+}
+
+.spaceTitle > h2 {
+	flex: 1;
+	min-inline-size: 0;
+	margin: 0;
+	overflow: hidden;
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--heading-name);
+	font-weight: 400;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.spaceTitle > input {
+	flex: 1;
+	min-inline-size: 0;
+	margin-inline-start: -5px;
+	padding: 1px 4px;
+	border: 1px solid var(--semantic-color-border-primary);
+	border-radius: 4px;
+	outline: 2px solid var(--semantic-color-focus-ring, var(--semantic-color-icon-information));
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--heading-name);
+	font-weight: 400;
+}
+
+.more {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.25rem;
+	block-size: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-icon-secondary);
+	cursor: pointer;
+}
+
+.more > svg {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+.more:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring, var(--semantic-color-icon-information));
+}
+
+@media (hover: hover) {
+	.spaceTitle:not(:hover, :has(:focus-visible)) > .more:not([data-popup-open]) {
+		opacity: 0;
+	}
+
+	.spaceTitle:hover::before {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+
+	.more:hover {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+@media (width < 48rem) {
+	.more {
+		inline-size: 3rem;
+		margin-inline-end: calc(-1 * var(--rail-row-end, 0.5rem));
+		color: var(--parent-color);
+	}
+
+	/* A phone enlarges the page for a field with smaller letters. */
+	.spaceTitle > input {
+		font-size: 1rem;
+	}
+}
+
+.first {
+	display: flex;
+	align-items: center;
+	inline-size: 100%;
+	min-block-size: var(--row);
+	padding: 0 var(--rail-row-end, 0.5rem) 0 var(--names);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--name);
+	text-align: start;
+}
+
+.first > svg {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-inline: calc(var(--middle) - 10px - var(--names)) calc(var(--names) - var(--middle) - 10px);
+}
+
+@media (hover: hover) {
+	.first:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.note {
+	display: block;
+	padding: 0.5rem var(--rail-row-end, 0.5rem) 0.5rem var(--heading-start);
+	color: var(--parent-color);
+	font-size: var(--heading-name);
+}
+
+.said {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Where a dragged row would go. */
+.line[data-wow-sidebar-drop]::before {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	inset-inline: 0;
+	inset-block-start: -1px;
+	block-size: 2px;
+	border-radius: 1px;
+	background: var(--semantic-color-icon-information);
+	pointer-events: none;
+}
+
+.line[data-wow-sidebar-drop="after"]::before {
+	inset-block: auto -1px;
+}
+
+/* A session, in the list, in Pi Roam's Pinned group and in Unread. */
+.look :is([data-wow-sidebar-line="row"], [data-coding-pinned-item], [data-wow-sidebar-unread-item]) > :first-child {
+	box-sizing: border-box;
+	min-block-size: var(--row);
+	grid-template-columns: var(--shape) minmax(0, 1fr) fit-content(40%);
+	column-gap: var(--behind-shape);
+	padding-inline-start: calc(var(--middle) - var(--shape) / 2);
+}
+
+.look
+	:is([data-wow-sidebar-line="row"], [data-coding-pinned-item], [data-wow-sidebar-unread-item])
+	> :first-child
+	> :first-child:not(a) {
+	inline-size: var(--shape);
+	block-size: var(--shape);
+}
+
+.look
+	:is([data-wow-sidebar-line="row"], [data-coding-pinned-item], [data-wow-sidebar-unread-item])
+	[data-coding-row-name] {
+	color: var(--semantic-color-text-primary);
+	font-size: var(--name);
+	line-height: 1.4;
+}
+
+/* New, Search and the Archive have their words at the same edge. */
+.look [data-coding-rail-actions] [data-icon-start],
+.look [data-coding-archive-fold] {
+	gap: calc(var(--shape) / 2 + var(--behind-shape) - 10px);
+}
+
+.look [data-coding-archived] {
+	--rail-step: calc(var(--shape) / 2 + var(--behind-shape) + 10px);
+}
+
+/* In Unread, where it is stands below the name, and both are in the middle of the row. */
+.look [data-wow-sidebar-unread-item] > :first-child {
+	min-block-size: 3.25rem;
+	padding-block-end: 1.125rem;
+}
+
+.look [data-wow-sidebar-unread-item] > :first-child > :first-child:not(a) {
+	translate: 0 0.5625rem;
+}
+
+.look [data-wow-sidebar-unread-list] > :is(output, p) {
+	padding-inline-start: var(--names);
+}
+
+/* In a space: what a session is in, behind its name, when it is pointed at or another one has the same name. */
+.look [data-wow-sidebar-line="row"][data-wow-sidebar-twin] [data-coding-row-name]::after,
+.look [data-wow-sidebar-line="row"]:has(:focus-visible) [data-coding-row-name]::after {
+	content: var(--where, none);
+	margin-inline-start: 8px;
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.75rem;
+	font-weight: 400;
+}
+
+@media (hover: hover) {
+	.look [data-wow-sidebar-line="row"]:hover [data-coding-row-name]::after {
+		content: var(--where, none);
+		margin-inline-start: 8px;
+		color: var(--semantic-color-text-secondary);
+		font-size: 0.75rem;
+		font-weight: 400;
+	}
+}

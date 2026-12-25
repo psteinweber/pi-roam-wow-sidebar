@@ -19,7 +19,7 @@ import { Bell, Tile } from "./tree-look.tsx";
 export const PinOfView = createContext<ShownPin | undefined>(undefined);
 
 /** The tree's own section, by Pi Roam's documented name, and the plugin's list of what is unread. */
-const AWAKE: readonly string[] = ["pi.coding.places", wowSidebarPlugin.id("unread")];
+const AWAKE: readonly string[] = ["pi.coding.places", wowSidebarPlugin.id("unread"), wowSidebarPlugin.id("space")];
 
 type Section = CodingRailSection["component"];
 const wrapped = new WeakMap<Section, Section>();
@@ -60,9 +60,14 @@ const TITLE: CodingRailSection = {
 	component: Title,
 };
 
-/** `model` started at `workspace`, whose ids from the top are `path`. */
-export function modelAt(model: RailModel, workspace: WorkspaceId, path: readonly WorkspaceId[]): RailModel {
-	return { ...model, root: workspace, rootPath: path, sections: [TITLE, ...model.sections] };
+/** `model` started at `workspace`, whose ids from the top are `path`. `title` draws its own line, if not as in the tree. */
+export function modelAt(
+	model: RailModel,
+	workspace: WorkspaceId,
+	path: readonly WorkspaceId[],
+	title: Section = Title,
+): RailModel {
+	return { ...model, root: workspace, rootPath: path, sections: [{ ...TITLE, component: title }, ...model.sections] };
 }
 
 /** `model` with the row of icons below its actions. */
@@ -106,7 +111,7 @@ function TitleFace() {
 	return <Tile letters={pin.letters} look={pin.look} />;
 }
 
-function rowOf({ workspace, kind, name, path }: ShownPin): RailRow {
+export function rowOf({ workspace, kind, name, path }: ShownPin): Extract<RailRow, { kind: "workspace" }> {
 	return {
 		kind: "workspace",
 		workspace,

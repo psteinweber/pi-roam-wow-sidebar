@@ -51,7 +51,9 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 
 	it("invites to pin, pins from the list and goes there", async () => {
 		await w.shows(TREE);
-		await w.click(`${ROW} button:last-child`);
+		await w.click(`${ROW} [data-wow-sidebar-plus]`);
+		await w.wait(`document.querySelector("[role=menuitem]") !== null`);
+		await w.click("[role=menuitem]");
 		await w.wait(`document.activeElement.placeholder === "Search projects"`);
 		// The popover grows a little while it opens.
 		await new Promise((done) => setTimeout(done, 500));
@@ -206,7 +208,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		);
 		for (const [x = 0, y, width, height] of boxes) {
 			assert.ok(Number.isInteger(x * 2) && Number.isInteger(y), `${x}, ${y}`);
-			assert.deepEqual([y, width, height], [boxes[0]?.[1], 35, 40]);
+			assert.deepEqual([y, width, height], [boxes[0]?.[1], 26, 40]);
 		}
 		// The plus stands at the end.
 		const steps = boxes.slice(1, -1).map(([x = 0], i) => x - (boxes[i]?.[0] ?? 0));
@@ -547,7 +549,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 			const y = row.y + row.height / 2;
 			await w.browser.swipe(row.x + 230, y, row.x + 90, y);
 			const scrolled = `document.querySelector("[data-wow-sidebar-pin]").parentElement.parentElement.scrollLeft`;
-			await w.wait(`${scrolled} > 60`);
+			await w.wait(`${scrolled} > 10`);
 			assert.ok(await w.browser.evaluate(`document.querySelector("[data-coding-drawer]") !== null`));
 			await w.browser.evaluate(`document.querySelector('${pinButton(g.club)}').click()`);
 			await w.shows(CLUB, "Garden Club");
@@ -638,6 +640,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 			await cp(own.copy.dir, join(own.server.userRoot, "wow-sidebar"), { recursive: true });
 			await own.server.apply(context);
 			await own.wait(`document.querySelector("${ROW}") !== null`);
+			await own.list("tree");
 			await own.pin([at.club]);
 			await own.wait(`${ORDER} === "${at.club}"`);
 			await own.click(pinButton(at.club));

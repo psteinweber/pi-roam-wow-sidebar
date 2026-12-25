@@ -1,9 +1,12 @@
 // What a switch does to the page beside changing the view: each view's own scroll position, and the short slide.
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import { UNREAD, type View } from "./pin-list.ts";
-import type { ShownPin } from "./pins.ts";
+import type { View } from "./pin-list.ts";
 import { ROW } from "./row-place.tsx";
+
+/** The calm list, and what asks it to draw the row of what the page shows. */
+export const CALM_LIST = "data-wow-sidebar-calm";
+export const SHOW_OPENED = "wow-sidebar-show-opened";
 
 const SLIDE_MS = 180;
 const SLIDE_PX = 20;
@@ -12,14 +15,14 @@ export function useMovement(
 	frame: RefObject<HTMLElement | null>,
 	view: View | undefined,
 	detoured: boolean,
-	pins: readonly ShownPin[],
+	views: readonly View[],
 ): void {
 	const tops = useRef(new Map<View, number>());
 	const now = useRef(view);
 	const order = useRef<readonly View[]>([]);
 	useLayoutEffect(() => {
-		order.current = [null, UNREAD, ...pins.map(({ workspace }) => workspace)];
-	}, [pins]);
+		order.current = views;
+	}, [views]);
 	useLayoutEffect(() => {
 		const scroller = scrollerOf(frame.current);
 		if (scroller === undefined) return;
@@ -76,7 +79,11 @@ function showOpened(frame: HTMLElement | null): () => void {
 	const look = () => {
 		const row = frame?.querySelector(":scope > [data-wow-sidebar-seen] [aria-current='page']");
 		if (row?.checkVisibility()) row.scrollIntoView({ block: "nearest" });
-		else if (--tries > 0) next = requestAnimationFrame(look);
+		else if (--tries > 0) {
+			// The calm list draws only what is in sight.
+			frame?.querySelector(`:scope > [data-wow-sidebar-seen] [${CALM_LIST}]`)?.dispatchEvent(new Event(SHOW_OPENED));
+			next = requestAnimationFrame(look);
+		}
 	};
 	look();
 	return () => cancelAnimationFrame(next);
@@ -120,7 +127,7 @@ function slide(frame: HTMLElement | null, direction: 1 | -1): () => void {
 	};
 }
 
-function scrollerOf(element: HTMLElement | null): HTMLElement | undefined {
+export function scrollerOf(element: HTMLElement | null): HTMLElement | undefined {
 	for (let at = element?.parentElement; at; at = at.parentElement)
 		if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return at;
 	return undefined;

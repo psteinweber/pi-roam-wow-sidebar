@@ -3,7 +3,7 @@
  * icon below New's and Search's, its plus above the rows' menus. All its cells are equally wide.
  */
 .row {
-	--pitch: 35px;
+	--pitch: 26px;
 	--high: 40px;
 	--plus-from-end: calc(var(--rail-row-end, 0.5rem) + 10px);
 
@@ -73,6 +73,8 @@
 	display: flex;
 	flex: 1;
 	min-inline-size: 0;
+	/* Up to the plus itself: the edge of its cell is empty. */
+	margin-inline-end: -1px;
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scrollbar-width: none;
@@ -120,6 +122,18 @@
 	position: relative;
 }
 
+/*
+ * A finger on a row. The whole row can be tapped, but its link is only as wide as the name: the phone's own effect would
+ * be behind the name alone.
+ */
+.views a {
+	-webkit-tap-highlight-color: transparent;
+}
+
+.views :has(> a:active) {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
 .pin {
 	display: inline-flex;
 	flex: none;
@@ -147,6 +161,13 @@
 	inline-size: var(--pitch);
 }
 
+.ask {
+	inline-size: min(22rem, 90vw);
+	max-block-size: min(30rem, var(--available-height));
+	overflow-y: auto;
+	padding: var(--semantic-dimension-space-padding-x-small);
+}
+
 /* What is chosen stands on its tile, the same as in the tree. */
 .cell {
 	position: relative;
@@ -170,7 +191,6 @@
 	background: color-mix(in oklab, var(--wow-sidebar-tint) 15%, transparent);
 }
 
-.icon > svg,
 .choice > svg {
 	flex: none;
 	block-size: var(--semantic-dimension-size-icon);
@@ -240,15 +260,22 @@
 	color: var(--semantic-color-text-primary);
 }
 
+/* The plus, which is Pi Roam's own icon. */
+.icon:not([aria-pressed]) > .cell > svg {
+	flex: none;
+	block-size: var(--semantic-dimension-size-icon);
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
 @media (hover: hover) {
 	.choice:hover:not([aria-pressed="true"]) {
 		background: var(--semantic-color-background-fill-ghost-neutral-hover);
 		color: var(--semantic-color-text-primary);
 	}
 
-	/* An edge, no ground: that is for what is chosen. */
-	.icon:hover:not([aria-pressed="true"]) > .cell {
-		box-shadow: inset 0 0 0 1px var(--semantic-color-border-primary);
+	/* As Pi Roam's own rows, and lighter than what is chosen. */
+	.icon:hover:not([aria-pressed="true"], [data-lifted]) > .cell {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	}
 }
 
@@ -445,7 +472,7 @@
 /* A finger needs more room. */
 @media (width < 48rem) {
 	.row {
-		--pitch: 37px;
+		--pitch: 28px;
 		--high: 44px;
 		--plus-from-end: 24px;
 	}

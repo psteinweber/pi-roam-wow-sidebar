@@ -12,6 +12,7 @@ import {
 	RailRowView,
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { memo, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { LevelsOfList, ViewTitle } from "./calm-list.tsx";
 import { InsideOfTree, type Path, type UnreadSession, useInside } from "./inside.tsx";
 import { messages } from "./messages.ts";
 import { isMuted } from "./mutes.ts";
@@ -42,6 +43,7 @@ type Seen = ReadonlyMap<WorkspaceId, UnreadSession>;
 function UnreadList({ model }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
 	const sight = useContext(SightOfView);
+	const isCalm = useContext(LevelsOfList) !== undefined;
 	const inside = useContext(InsideOfTree);
 	const seen = useSyncExternalStore(sight.subscribe, sight.read);
 	const now = useInside(({ sessions }) => sessions);
@@ -71,12 +73,16 @@ function UnreadList({ model }: { readonly model: RailModel }) {
 	);
 	return (
 		<div data-wow-sidebar-unread-list="">
-			<h2 className={styles.title}>
-				<span className={styles.tile}>
-					<UnreadIcon some={sessions.length > 0} />
-				</span>
-				{t("unreadView")}
-			</h2>
+			{isCalm ? (
+				<ViewTitle text={t("unreadView")} />
+			) : (
+				<h2 className={styles.title}>
+					<span className={styles.tile}>
+						<UnreadIcon some={sessions.length > 0} />
+					</span>
+					{t("unreadView")}
+				</h2>
+			)}
 			{now === undefined ? null : some.length === 0 ? (
 				<output className={styles.empty}>{t("caughtUp")}</output>
 			) : (

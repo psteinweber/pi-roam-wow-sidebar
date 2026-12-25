@@ -53,11 +53,13 @@ export function IconPicker(props: {
 	readonly look: Look | undefined;
 	/** What stands for a pin without an icon; `undefined` for a place that isn't pinned. */
 	readonly letters: string | undefined;
+	/** A space has no colour: colours stand for folders. */
+	readonly colors?: boolean;
 	readonly anchor: () => HTMLElement | null;
 	readonly onPick: (look: Look) => void;
 	readonly onClose: () => void;
 }) {
-	const { name, look = {}, letters, anchor, onPick, onClose } = props;
+	const { name, look = {}, letters, colors = true, anchor, onPick, onClose } = props;
 	const { t } = useMessages(messages);
 	const popup = usePopup();
 	const { open, onOpenChange } = popup;
@@ -121,28 +123,7 @@ export function IconPicker(props: {
 							placeholder={t("searchIcons")}
 							value={query}
 						/>
-						{/* biome-ignore lint/a11y/useSemanticElements: a fieldset can't be laid out as a row everywhere. */}
-						<div aria-label={t("color")} className={styles.colors} onKeyDown={walk} role="group">
-							{[undefined, ...COLORS].map((each) => (
-								<Tip
-									button={
-										<button
-											aria-label={t(each ?? "noColor")}
-											aria-pressed={each === color}
-											className={styles.color}
-											data-wow-sidebar-color={each}
-											onClick={() => onPick({ ...look, color: each })}
-											tabIndex={each === color ? 0 : -1}
-											type="button"
-										/>
-									}
-									key={each ?? "none"}
-									text={t(each ?? "noColor")}
-								>
-									{null}
-								</Tip>
-							))}
-						</div>
+						{colors ? <Colors look={look} onPick={onPick} /> : null}
 						{/* biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys of the buttons inside it. */}
 						<div
 							className={styles.library}
@@ -215,6 +196,35 @@ export function IconPicker(props: {
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
+	);
+}
+
+function Colors({ look, onPick }: { readonly look: Look; readonly onPick: (look: Look) => void }) {
+	const { t } = useMessages(messages);
+	const color = colorOf(look);
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: a fieldset can't be laid out as a row everywhere.
+		<div aria-label={t("color")} className={styles.colors} onKeyDown={walk} role="group">
+			{[undefined, ...COLORS].map((each) => (
+				<Tip
+					button={
+						<button
+							aria-label={t(each ?? "noColor")}
+							aria-pressed={each === color}
+							className={styles.color}
+							data-wow-sidebar-color={each}
+							onClick={() => onPick({ ...look, color: each })}
+							tabIndex={each === color ? 0 : -1}
+							type="button"
+						/>
+					}
+					key={each ?? "none"}
+					text={t(each ?? "noColor")}
+				>
+					{null}
+				</Tip>
+			))}
+		</div>
 	);
 }
 

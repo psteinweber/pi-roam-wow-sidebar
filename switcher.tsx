@@ -1,9 +1,11 @@
-// The row of icons below Search: the whole tree, what is unread, the person's pins, and a plus. `row-place.tsx` puts it there.
+// The row of icons below Search: the whole tree, what is unread, the person's spaces and pins, and a plus. `row-place.tsx` puts it there.
 
 import {
+	AddIcon,
 	ChevronLeftIcon,
 	ChevronRightIcon,
 	ContextMenu,
+	DeleteIcon,
 	EditIcon,
 	ErrorLine,
 	KeepOffIcon,
@@ -12,19 +14,23 @@ import {
 	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
 import { type KeyboardEvent, type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { AddPin } from "./add-pin.tsx";
+import { Plus } from "./add-pin.tsx";
 import { IconPicker } from "./icon-picker.tsx";
+import { lettersOf } from "./icons.ts";
 import { useInside, useUnreadIn } from "./inside.tsx";
 import { colorOf } from "./looks.ts";
 import { messages } from "./messages.ts";
+import { SPACES_MAX } from "./own.ts";
 import { Face } from "./pin-face.tsx";
 import { moved, UNREAD } from "./pin-list.ts";
 import type { ShownPin } from "./pins.ts";
+import { useNewSpace } from "./questions.tsx";
 import { type Reorder, useReorder } from "./reorder.ts";
 import { AllIcon, UnreadIcon } from "./row-icons.tsx";
 import styles from "./sidebar.module.css";
+import { isIn, isSpace, movedSpace, type Space, spaceOf, viewOf, withSpaceIcon } from "./spaces.ts";
 import { Tip } from "./tip.tsx";
-import { Picking, type PickingFor, type Switcher } from "./view.ts";
+import { Asked, Deleting, Picking, type PickingFor, Renaming, type Switcher } from "./view.ts";
 
 export function Row({ switcher }: { readonly switcher: Switcher }) {
 	if (switcher.state === "off") return null;
@@ -43,12 +49,28 @@ export function Row({ switcher }: { readonly switcher: Switcher }) {
 
 /** The icon picker, at the pin or at the row of the tree it was asked for. */
 function Picker({ switcher }: { readonly switcher: Switcher }) {
-	const { shown, looks, setLook } = switcher;
+	const { shown, looks, setLook, spaces, changeSpaces } = switcher;
 	const action = useAction();
 	const [picking, pick] = usePageSlot(Picking);
+	const space = spaceOf(spaces, picking?.workspace);
 	return (
 		<>
-			{picking === undefined ? null : (
+			{picking === undefined ? null : space !== undefined ? (
+				<IconPicker
+					anchor={() => anchorOf(picking)}
+					colors={false}
+					key={space.id}
+					letters={[...space.name][0]?.toLocaleUpperCase() ?? ""}
+					look={space}
+					name={space.name}
+					onClose={() => pick(undefined)}
+					onPick={({ icon, outline }) =>
+						void action.overlap(async (context) =>
+							changeSpaces?.(withSpaceIcon(space.id, icon, outline), context),
+						)
+					}
+				/>
+			) : (
 				<IconPicker
 					anchor={() => anchorOf(picking)}
 					key={`${picking.from} ${picking.workspace}`}
@@ -74,7 +96,7 @@ function anchorOf({ workspace, from }: PickingFor): HTMLElement | null {
 }
 
 function Icons({ switcher }: { readonly switcher: Switcher }) {
-	const { shown, view, choose, change, canLook } = switcher;
+	const { shown, view, choose, change, canLook, spaces, changeSpaces } = switcher;
 	const { t } = useMessages(messages);
 	const action = useAction();
 	const [picking, pick] = usePageSlot(Picking);
@@ -91,18 +113,24 @@ function Icons({ switcher }: { readonly switcher: Switcher }) {
 		const pin = shown[from];
 		if (pin !== undefined) move(pin, to);
 	});
-	useInSight(scroller, picking?.workspace ?? view ?? undefined, order.join());
+	const moveSpace = (from: number, to: number) => {
+		const space = spaces[from];
+		if (space === undefined || to < 0 || to >= spaces.length) return;
+		say(t("movedTo", space.name, to + 1, spaces.length));
+		void action.overlap(async (context) => changeSpaces?.(movedSpace(from, to), context));
+	};
+	const reorderSpaces = useReorder(changeSpaces === undefined ? 0 : spaces.length, moveSpace);
+	const [, ask] = usePageSlot(Asked);
+	const [, rename] = usePageSlot(Renaming);
+	const [, askDelete] = usePageSlot(Deleting);
+	const newSpace = useNewSpace(switcher);
+	const letters = lettersOf(spaces.map(({ name }) => name));
+	useInSight(scroller, picking?.workspace ?? view ?? undefined, [...spaces.map(({ id }) => id), ...order].join());
 	const add = (
-		<AddPin
-			hint={shown.length === 0}
-			onPick={(workspace) => {
-				void action.overlap((context) => {
-					const saved = switcher.pin(workspace, context);
-					choose(workspace);
-					return saved;
-				});
-			}}
-			pinned={switcher.ids}
+		<Plus
+			hint={shown.length + spaces.length === 0}
+			onPin={() => ask({ kind: "pin" })}
+			onSpace={changeSpaces === undefined || spaces.length >= SPACES_MAX ? undefined : () => newSpace()}
 		/>
 	);
 	const error = <ErrorLine text={action.error} />;
@@ -129,7 +157,11 @@ function Icons({ switcher }: { readonly switcher: Switcher }) {
 				<IconSwitch
 					label={t("all")}
 					on={view === null}
-					stop={view !== UNREAD && !shown.some(({ workspace }) => workspace === view)}
+					stop={
+						view === null ||
+						view === undefined ||
+						(view !== UNREAD && !isSpace(view) && !shown.some(({ workspace }) => workspace === view))
+					}
 					onPress={() => choose(null)}
 				>
 					<AllIcon />
@@ -143,6 +175,32 @@ function Icons({ switcher }: { readonly switcher: Switcher }) {
 					}}
 					ref={scroller}
 				>
+					{spaces.map((space, at) => (
+						<SpaceSwitch
+							at={at}
+							count={spaces.length}
+							key={space.id}
+							letters={letters[at] ?? ""}
+							menu={
+								changeSpaces === undefined
+									? undefined
+									: {
+											move: (to) => moveSpace(at, to),
+											onAdd: () => ask({ kind: "add", space: space.id }),
+											onDelete: () => askDelete(space.id),
+											onIcon: () => pick({ workspace: viewOf(space), name: space.name, from: "row" }),
+											onRename: () => {
+												choose(viewOf(space));
+												rename(space.id);
+											},
+										}
+							}
+							on={view === space.id}
+							onPress={() => choose(viewOf(space))}
+							reorder={reorderSpaces}
+							space={space}
+						/>
+					))}
 					{shown.map((pin, at) => (
 						<PinSwitch
 							at={at}
@@ -243,6 +301,83 @@ function IconSwitch(props: {
 	);
 }
 
+/** One of the row that can be moved in its group. `items` are its menu's. */
+function Movable(props: {
+	readonly id: string;
+	readonly name: string;
+	readonly color?: string | undefined;
+	readonly unread: boolean;
+	readonly at: number;
+	readonly on: boolean;
+	readonly onPress: () => void;
+	readonly move: ((to: number) => void) | undefined;
+	readonly reorder: Reorder;
+	readonly face: ReactNode;
+	readonly items: ReactNode;
+}) {
+	const { id, name, color, at, on, onPress, move, reorder, face, items } = props;
+	const { t } = useMessages(messages);
+	const unread = props.unread && !on;
+	const onKeyDown = (event: KeyboardEvent) => {
+		const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+		if (!event.shiftKey || by === undefined || move === undefined) return;
+		event.preventDefault();
+		move(at + by);
+	};
+	return (
+		<ContextMenu.Root>
+			<ContextMenu.Trigger className={styles.pin} render={<span />} style={reorder.styleOf(at)}>
+				<IconSwitch
+					button={{
+						...reorder.handlersOf(at),
+						...{
+							"data-wow-sidebar-pin": id,
+							"data-wow-sidebar-color": color,
+							"data-lifted": reorder.drag?.from === at ? "" : undefined,
+						},
+						onKeyDown,
+					}}
+					label={unread ? t("unread", name) : name}
+					on={on}
+					onPress={() => {
+						if (!reorder.justDropped()) onPress();
+					}}
+					tip={name}
+				>
+					{face}
+					{unread ? <span aria-hidden="true" className={styles.dot} data-wow-sidebar-unread="" /> : null}
+				</IconSwitch>
+			</ContextMenu.Trigger>
+			{items === undefined ? null : (
+				<ContextMenu.Portal>
+					<ContextMenu.Positioner>
+						<ContextMenu.Popup>{items}</ContextMenu.Popup>
+					</ContextMenu.Positioner>
+				</ContextMenu.Portal>
+			)}
+		</ContextMenu.Root>
+	);
+}
+
+function MoveItems(props: { readonly at: number; readonly count: number; readonly move: (to: number) => void }) {
+	const { at, count, move } = props;
+	const { t } = useMessages(messages);
+	return (
+		<>
+			{at === 0 ? null : (
+				<ContextMenu.Item closeOnClick icon={<ChevronLeftIcon />} onClick={() => move(at - 1)}>
+					{t("moveLeft")}
+				</ContextMenu.Item>
+			)}
+			{at === count - 1 ? null : (
+				<ContextMenu.Item closeOnClick icon={<ChevronRightIcon />} onClick={() => move(at + 1)}>
+					{t("moveRight")}
+				</ContextMenu.Item>
+			)}
+		</>
+	);
+}
+
 function PinSwitch(props: {
 	readonly pin: ShownPin;
 	readonly at: number;
@@ -257,62 +392,97 @@ function PinSwitch(props: {
 }) {
 	const { pin, at, count, on, onPress, onIcon, onUnpin, move, reorder } = props;
 	const { t } = useMessages(messages);
-	const inside = useUnreadIn(pin.workspace);
-	const unread = inside && !on;
-	const onKeyDown = (event: KeyboardEvent) => {
-		const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-		if (!event.shiftKey || by === undefined) return;
-		event.preventDefault();
-		move(at + by);
-	};
 	return (
-		<ContextMenu.Root>
-			<ContextMenu.Trigger className={styles.pin} render={<span />} style={reorder.styleOf(at)}>
-				<IconSwitch
-					button={{
-						...reorder.handlersOf(at),
-						...{
-							"data-wow-sidebar-pin": pin.workspace,
-							"data-wow-sidebar-color": colorOf(pin.look),
-							"data-lifted": reorder.drag?.from === at ? "" : undefined,
-						},
-						onKeyDown,
-					}}
-					label={unread ? t("unread", pin.name) : pin.name}
-					on={on}
-					onPress={() => {
-						if (!reorder.justDropped()) onPress();
-					}}
-					tip={pin.name}
-				>
-					<Face letters={pin.letters} look={pin.look} />
-					{unread ? <span aria-hidden="true" className={styles.dot} data-wow-sidebar-unread="" /> : null}
-				</IconSwitch>
-			</ContextMenu.Trigger>
-			<ContextMenu.Portal>
-				<ContextMenu.Positioner>
-					<ContextMenu.Popup>
-						{onIcon === undefined ? null : (
-							<ContextMenu.Item closeOnClick icon={<EditIcon />} onClick={onIcon}>
-								{t("icon")}
-							</ContextMenu.Item>
-						)}
-						{at === 0 ? null : (
-							<ContextMenu.Item closeOnClick icon={<ChevronLeftIcon />} onClick={() => move(at - 1)}>
-								{t("moveLeft")}
-							</ContextMenu.Item>
-						)}
-						{at === count - 1 ? null : (
-							<ContextMenu.Item closeOnClick icon={<ChevronRightIcon />} onClick={() => move(at + 1)}>
-								{t("moveRight")}
-							</ContextMenu.Item>
-						)}
-						<ContextMenu.Item closeOnClick icon={<KeepOffIcon />} onClick={onUnpin}>
-							{t("unpin")}
+		<Movable
+			at={at}
+			color={colorOf(pin.look)}
+			face={<Face letters={pin.letters} look={pin.look} />}
+			id={pin.workspace}
+			items={
+				<>
+					{onIcon === undefined ? null : (
+						<ContextMenu.Item closeOnClick icon={<EditIcon />} onClick={onIcon}>
+							{t("icon")}
 						</ContextMenu.Item>
-					</ContextMenu.Popup>
-				</ContextMenu.Positioner>
-			</ContextMenu.Portal>
-		</ContextMenu.Root>
+					)}
+					<MoveItems at={at} count={count} move={move} />
+					<ContextMenu.Item closeOnClick icon={<KeepOffIcon />} onClick={onUnpin}>
+						{t("unpin")}
+					</ContextMenu.Item>
+				</>
+			}
+			move={move}
+			name={pin.name}
+			on={on}
+			onPress={onPress}
+			reorder={reorder}
+			unread={useUnreadIn(pin.workspace)}
+		/>
+	);
+}
+
+/** A space is grey: colours stand for folders. */
+function SpaceSwitch(props: {
+	readonly space: Space;
+	readonly letters: string;
+	readonly at: number;
+	readonly count: number;
+	readonly on: boolean;
+	readonly onPress: () => void;
+	/** `undefined`: spaces can't be changed now. */
+	readonly menu:
+		| {
+				readonly onAdd: () => void;
+				readonly onRename: () => void;
+				readonly onIcon: () => void;
+				readonly onDelete: () => void;
+				readonly move: (to: number) => void;
+		  }
+		| undefined;
+	readonly reorder: Reorder;
+}) {
+	const { space, letters, at, count, on, onPress, menu, reorder } = props;
+	const { t } = useMessages(messages);
+	const unread = useInside(({ sessions, paths }) =>
+		(sessions ?? []).some(({ row }) =>
+			isIn(
+				space,
+				{ workspace: row },
+				(paths.get(row) ?? []).map((each) => each.workspace),
+			),
+		),
+	);
+	return (
+		<Movable
+			at={at}
+			face={<Face letters={letters} look={{ icon: space.icon, outline: space.outline }} />}
+			id={space.id}
+			items={
+				menu === undefined ? undefined : (
+					<>
+						<ContextMenu.Item closeOnClick icon={<AddIcon />} onClick={menu.onAdd}>
+							{t("addTo")}
+						</ContextMenu.Item>
+						<ContextMenu.Item closeOnClick icon={<EditIcon />} onClick={menu.onRename}>
+							{t("rename")}
+						</ContextMenu.Item>
+						<ContextMenu.Item closeOnClick icon={<EditIcon />} onClick={menu.onIcon}>
+							{t("changeIcon")}
+						</ContextMenu.Item>
+						<MoveItems at={at} count={count} move={menu.move} />
+						<ContextMenu.Separator />
+						<ContextMenu.Item closeOnClick icon={<DeleteIcon />} onClick={menu.onDelete}>
+							{t("deleteSpace")}
+						</ContextMenu.Item>
+					</>
+				)
+			}
+			move={menu?.move}
+			name={space.name}
+			on={on}
+			onPress={onPress}
+			reorder={reorder}
+			unread={unread}
+		/>
 	);
 }

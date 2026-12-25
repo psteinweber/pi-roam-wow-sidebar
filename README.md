@@ -1,19 +1,46 @@
 # Wow Sidebar
 
 Pin the projects you work in, and switch the sidebar of [Pi Roam](https://github.com/earendil-works/pi) between them with
-one press.
+one press. Every agent gets a face, in the colour of its folder.
 
-<img src="docs/sidebar.png" alt="The sidebar showing only the project Garden Club, with a row of pinned projects below Search" width="303">
+<img src="docs/light-and-dark.png" alt="The sidebar in light and dark: a row of icons for spaces and pinned folders, and below it the agents in their folders, each with a coloured shape and eyes" width="608">
 
 - **Press an icon**, and the sidebar shows only that project. The first icon brings everything back.
-- **Press +** to pin a project, or a folder inside one.
+- **Press +** to pin a project, or a folder inside one, or to make a space.
 - **A dot** means something in there is unread.
 
-Your pins, icons and mutes are on all your devices, and nobody else sees them.
+<img src="docs/sidebar.png" alt="The sidebar showing only the project Garden Club" width="303">
+
+Your pins, spaces, icons and mutes are on all your devices, and nobody else sees them.
+
+## A calm list
+
+Sessions are what you press, so they are large. Folders are the headings between them, and nothing is indented.
+
+<img src="docs/list.png" alt="The list: small grey headings for the folders, and sessions with a shape each" width="304">
+
+- **Every session has a shape**, always the same, in the colour of the folder it is in. Muted ones have their eyes shut.
+- **A folder** is a small grey heading. Press it to fold it. Press a name before the › for that folder's menu.
+- **Point at a heading** for **+** (a new session there) and its menu, which also opens the folder or folds all in it.
+- **Documents and boards** have a square tile with their icon.
+
+You liked the tree better? Choose it in your settings under **Preferences, Sidebar list**.
+
+## Spaces: your own lists
+
+A space is a list of the agents you want close by, in your order. Nothing is moved, and nobody else sees it.
+
+<img src="docs/space.png" alt="The space My week: seven agents and a document from four folders, in one list" width="304">
+
+- **Make one** with the **+** in the row: **New space**. Grey icons are spaces, coloured ones are folders.
+- **Add to space** is in the menu of every session and folder. A folder brings all its sessions, new ones too.
+- **Drag** to change the order, or press Shift and an arrow key.
+- **Remove from space** only takes it off this list.
 
 ## Pick an icon
 
-Every project and folder has **Choose icon** in its own menu. It shows the icon in the tree and, if it is pinned, in the row.
+Every project and folder has **Choose icon** in its own menu. It gives the sessions in there their colour, and shows in the
+row if it is pinned.
 
 - **Search** over 600 icons by everyday words, in English or German: "money", "Geld", "hiring".
 - **Colours** help to tell them apart.
@@ -23,33 +50,21 @@ Every project and folder has **Choose icon** in its own menu. It shows the icon 
 
 A pin without an icon shows its first letter. Right-click a pin to move it or unpin it.
 
-## A tree that is easy to read
-
-- **With an icon**, a project or folder is a category: a soft tile in its colour, a bold name, some air around it.
-- **Without one** it is a plain level with a small chevron.
-- **A dot** on a closed one means something in it is unread. A pale one is empty.
-
-<img src="docs/tree.png" alt="The whole tree: categories with coloured tiles, plain levels with chevrons, and sessions" width="304">
-
 ## Unread, and Mute
 
 The second icon shows every unread session as one list, however deep it is, the newest first. What you open from there stays
 in the list until you leave it.
 
-<img src="docs/unread.png" alt="The Unread view: three sessions, each with the project it is in" width="304">
+<img src="docs/unread.png" alt="The Unread view: two sessions, each with the project it is in" width="304">
 
 **Mute** is in the menu of every session, project and folder. It has no unread dot then and isn't in this list, with
 everything in it; you can unmute a single session in it. Nothing else changes: your Inbox, alerts and search work as before.
 
-## In the dark
-
-<img src="docs/dark.png" alt="The same sidebar in dark colours" width="303">
-
 ## On a phone
 
-Press and hold a pin for its menu.
+Every row has its menu at the end. Press and hold a pin for its own.
 
-<img src="docs/phone.png" alt="The sidebar on a phone, with larger icons" width="320">
+<img src="docs/phone.png" alt="The list on a phone, with larger rows" width="320">
 
 ## Install
 

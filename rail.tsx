@@ -4,27 +4,35 @@
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { slotOf, useHost } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type MouseEvent, memo, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { keepForMenus } from "./actions.ts";
 import type { Rail } from "./built-in.ts";
+import calm from "./calm.module.css";
+import { CalmTitle, LevelsOfList, modelWithCalmList, modelWithTitle } from "./calm-list.tsx";
 import { SwitchCommands } from "./commands.tsx";
 import { FillInside, Inside, InsideOfTree } from "./inside.tsx";
 import { KeepView } from "./keep.tsx";
+import { Levels, ReadView, useFold } from "./levels.tsx";
+import { useListing } from "./listing.tsx";
 import { placesWithIcon } from "./looks.ts";
 import { useMovement } from "./movement.ts";
 import { UNREAD, type View } from "./pin-list.ts";
 import { modelAt, modelWithoutTree, modelWithRow, PinOfView, whileSeen } from "./pin-model.tsx";
 import type { ShownPin } from "./pins.ts";
+import { Questions } from "./questions.tsx";
 import { RowHost } from "./row-place.tsx";
 import { Safe } from "./safe.tsx";
 import styles from "./sidebar.module.css";
 import { Sight, SightOfView } from "./sight.ts";
+import { ReadSpaces } from "./space-read.tsx";
+import { ChangeSpaces, DeleteSpace, modelOfSpace, SpaceOfView } from "./space-view.tsx";
+import { isSpace, type Space, spaceOf, viewOf } from "./spaces.ts";
 import { Row } from "./switcher.tsx";
 import tree from "./tree.module.css";
 import { FoldsOfTree, LooksOfPlaces, modelWithLooks, useTouch } from "./tree-look.tsx";
 import { modelOfUnread } from "./unread-view.tsx";
-import { Picking, useFollowPage, useSwitcher } from "./view.ts";
+import { Asked, Picking, useFollowPage, useSwitcher } from "./view.ts";
 
 /** How many pins are kept ready before the person has been there. */
 const KEPT_MAX = 12;
@@ -44,8 +52,18 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 	const { root, rootPath } = model;
 	const switcher = useSwitcher(root);
 	const { shown, ids, looks, canLook, mutes, changeMutes, pin, unpin, view, detoured, choose, state } = switcher;
+	const { spaces, changeSpaces } = switcher;
 	useFollowPage(switcher);
+	// Another model only when another place has an icon: it makes every row look again.
+	const withIcon = placesWithIcon(looks).join();
+	const touch = useTouch();
+	const listing = useListing();
+	// All the things of a place, inherited and switched off ones too, are only in Pi Roam's own tree.
+	const isCalm = listing !== "tree" && model.thingsShown !== "all";
+	const [levels] = useState(() => new Levels());
 	const [inside] = useState(() => new Inside());
+	const fold = useFold(model, true);
+	const main = rootPath.length + 1;
 	useLayoutEffect(
 		() =>
 			state === "off"
@@ -58,59 +76,110 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 						pin,
 						unpin,
 						pickIcon: (workspace, name) => slotOf(host, Picking).set({ workspace, name, from: "tree" }),
+						space: spaceOf(spaces, view),
+						changeSpaces,
+						ask: (question) => slotOf(host, Asked).set(question),
+						calm: isCalm ? { levels, main, fold } : undefined,
 					}),
-		[state, ids, canLook, changeMutes, inside, pin, unpin, host],
+		[
+			state,
+			ids,
+			canLook,
+			changeMutes,
+			inside,
+			pin,
+			unpin,
+			host,
+			isCalm,
+			levels,
+			main,
+			fold,
+			spaces,
+			view,
+			changeSpaces,
+		],
 	);
-	// Another model only when another place has an icon: it makes every row look again.
-	const withIcon = placesWithIcon(looks).join();
-	const touch = useTouch();
 	const looked = useMemo(
-		() => modelWithLooks(model, new Set(withIcon === "" ? [] : (withIcon.split(",") as WorkspaceId[])), touch),
-		[model, withIcon, touch],
+		() =>
+			isCalm
+				? modelWithCalmList(model)
+				: modelWithLooks(model, new Set(withIcon === "" ? [] : (withIcon.split(",") as WorkspaceId[])), touch),
+		[model, isCalm, withIcon, touch],
 	);
+	// The spaces are lists of their own, also beside the tree.
+	const flat = useMemo(() => modelWithCalmList(model), [model]);
 	const [row] = useState(() => document.createElement("div"));
 	// Drawn out of sight once their rows are there.
 	const [warm, setWarm] = useState<ReadonlySet<WorkspaceId>>(new Set());
 	const onReady = useCallback((workspace: WorkspaceId) => setWarm((before) => new Set(before).add(workspace)), []);
 	const current: View = view ?? null;
 	const frame = useRef<HTMLDivElement>(null);
-	useMovement(frame, view, detoured, shown);
+	const order = useMemo<readonly View[]>(
+		() => [null, UNREAD, ...spaces.map(viewOf), ...shown.map(({ workspace }) => workspace)],
+		[spaces, shown],
+	);
+	useMovement(frame, view, detoured, order);
 	const [visited, setVisited] = useState<ReadonlySet<WorkspaceId>>(new Set());
 	if (current !== null && current !== UNREAD && !visited.has(current)) setVisited(new Set(visited).add(current));
 	const kept = shown.filter(({ workspace }, at) => at < KEPT_MAX || visited.has(workspace));
 	const pins = new Map(shown.map((pin) => [pin.workspace, pin]));
-	const views = [null, UNREAD, ...pins.keys()].filter(
-		(each) => each === current || warm.has(each === null || each === UNREAD ? root : each),
+	const views = order.filter((each) =>
+		each === current || isSpace(each)
+			? each === current || visited.has(each as WorkspaceId)
+			: warm.has(each === null || each === UNREAD ? root : each),
 	);
 	return (
-		<div className={`${styles.views} ${tree.tree}`} data-wow-sidebar-rail="" ref={frame}>
-			<SwitchCommands choose={choose} pins={shown} view={current} />
-			<KeepView model={model} onReady={onReady} path={rootPath} workspace={root} />
-			{kept.map(({ workspace, path }) => (
-				<KeepView key={workspace} model={model} onReady={onReady} path={path} workspace={workspace} />
-			))}
+		<div className={`${styles.views} ${isCalm ? calm.look : tree.tree}`} data-wow-sidebar-rail="" ref={frame}>
+			<SwitchCommands
+				choose={choose}
+				pins={[...spaces.map((space) => ({ workspace: viewOf(space), name: space.name })), ...shown]}
+				view={current}
+			/>
+			<InsideOfTree value={inside}>
+				{/* In the calm list the pins wait for the first rows. */}
+				{[
+					{ workspace: root, path: rootPath },
+					...(isCalm && !warm.has(root) ? kept.filter(({ workspace }) => workspace === current) : kept),
+				].map(({ workspace, path }) => {
+					const view = { model, onReady, path, workspace };
+					return isCalm ? (
+						<ReadView inside={workspace !== root} key={workspace} levels={levels} {...view} />
+					) : (
+						<KeepView key={workspace} {...view} />
+					);
+				})}
+				{spaces.length > 0 ? <ReadSpaces levels={levels} model={model} spaces={spaces} /> : null}
+			</InsideOfTree>
 			{/* Not before the first rows: they don't wait for it. */}
 			{warm.has(root) && mutes !== undefined ? <FillInside inside={inside} mutes={mutes} root={root} /> : null}
 			<RowHost value={row}>
 				<LooksOfPlaces value={looks}>
 					<InsideOfTree value={inside}>
-						{createPortal(
-							<Safe instead={null}>
-								<Row switcher={switcher} />
-							</Safe>,
-							row,
-						)}
-						{views.map((each) => (
-							<OneView
-								BuiltIn={BuiltIn}
-								key={each ?? "all"}
-								model={looked}
-								pin={each === null ? undefined : pins.get(each)}
-								seen={each === current}
-								view={each}
-								waits={view === undefined}
-							/>
-						))}
+						<ChangeSpaces value={changeSpaces}>
+							<LevelsOfList value={isCalm ? levels : undefined}>
+								{createPortal(
+									<Safe instead={null}>
+										<Row switcher={switcher} />
+										<Questions levels={levels} model={model} switcher={switcher} />
+										<DeleteSpace change={changeSpaces} spaces={spaces} />
+									</Safe>,
+									row,
+								)}
+								{views.map((each) => (
+									<OneView
+										BuiltIn={BuiltIn}
+										key={each ?? "all"}
+										levels={levels}
+										model={isSpace(each) ? flat : looked}
+										space={spaceOf(spaces, each)}
+										pin={each === null ? undefined : pins.get(each)}
+										seen={each === current}
+										view={each}
+										waits={view === undefined || listing === undefined}
+									/>
+								))}
+							</LevelsOfList>
+						</ChangeSpaces>
 					</InsideOfTree>
 				</LooksOfPlaces>
 			</RowHost>
@@ -124,19 +193,32 @@ type ViewProps = {
 	readonly view: View;
 	/** The one that is `view`. */
 	readonly pin: ShownPin | undefined;
+	readonly space: Space | undefined;
+	readonly levels: Levels;
 	readonly waits: boolean;
 };
 
 function OneView({ seen, ...view }: ViewProps & { readonly seen: boolean }) {
 	const [sight] = useState(() => new Sight(seen));
 	useLayoutEffect(() => sight.set(seen), [sight, seen]);
+	const host = useHost();
+	const { space } = view;
+	/** Pi Roam's New would ask nothing: which folder it is in isn't said by a space. */
+	const onNew = (event: MouseEvent) => {
+		if (space === undefined || !(event.target instanceof Element)) return;
+		if (event.target.closest("[data-coding-new]") === null) return;
+		event.preventDefault();
+		event.stopPropagation();
+		slotOf(host, Asked).set({ kind: "new", space: space.id });
+	};
 	return (
 		// The mark of Pi Roam's scroller: from a row, it looks for the next one to focus only up to here.
 		<div
-			className={seen ? undefined : styles.away}
+			className={`${seen ? "" : styles.away} ${space === undefined ? "" : calm.look}`}
 			data-coding-rail-scroll=""
 			data-wow-sidebar-seen={seen ? "" : undefined}
 			data-wow-sidebar-view={view.view ?? "all"}
+			onClickCapture={onNew}
 		>
 			<SightOfView value={sight}>
 				<Drawn {...view} />
@@ -145,27 +227,39 @@ function OneView({ seen, ...view }: ViewProps & { readonly seen: boolean }) {
 	);
 }
 
-const Drawn = memo(function Drawn({ BuiltIn, model, view, pin, waits }: ViewProps) {
+const Drawn = memo(function Drawn({ BuiltIn, model, view, pin, space, levels, waits }: ViewProps) {
+	const isCalm = useContext(LevelsOfList) !== undefined;
 	const own = useMemo(
 		() =>
 			modelWithRow(
 				whileSeen(
 					pin !== undefined
-						? modelAt(model, pin.workspace, pin.path)
-						: view === UNREAD
-							? modelOfUnread(model)
-							: waits
-								? modelWithoutTree(model)
-								: model,
+						? modelAt(model, pin.workspace, pin.path, isCalm ? CalmTitle : undefined)
+						: isSpace(view)
+							? modelOfSpace(model)
+							: view === UNREAD
+								? modelOfUnread(model)
+								: waits
+									? modelWithoutTree(model)
+									: isCalm
+										? modelWithTitle(model)
+										: model,
 				),
 			),
-		[model, view, pin, waits],
+		[model, view, pin, waits, isCalm],
 	);
-	return (
+	const drawn = (
 		<PinOfView value={pin}>
 			<FoldsOfTree value={own}>
 				<BuiltIn model={own} />
 			</FoldsOfTree>
 		</PinOfView>
+	);
+	return space === undefined ? (
+		drawn
+	) : (
+		<LevelsOfList value={levels}>
+			<SpaceOfView value={space}>{drawn}</SpaceOfView>
+		</LevelsOfList>
 	);
 });

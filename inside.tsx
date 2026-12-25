@@ -1,7 +1,7 @@
 // What is unread, muted and empty, for everything the sidebar shows: the dots of the tree and of the row, and the Unread
 // view. One pair of lists for the whole tree, however many places it has, not one for each.
 
-import { BACKGROUND_CONTEXT, reportError, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT, type RolePlaceRow, reportError, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { useRolePlaces, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -23,6 +23,10 @@ export type Known = {
 	readonly unread: ReadonlySet<WorkspaceId>;
 	/** The places with a session somewhere below; `undefined` while that isn't known. */
 	readonly filled: ReadonlySet<WorkspaceId> | undefined;
+	/** The places with a session right in them; `undefined` while that isn't known. */
+	readonly homes: ReadonlySet<WorkspaceId> | undefined;
+	/** All sessions, places and what is on the way to them; `undefined` while that isn't known. */
+	readonly rows: readonly RolePlaceRow[] | undefined;
 	readonly paths: ReadonlyMap<WorkspaceId, Path>;
 	/** `undefined` while that isn't known. */
 	readonly mutes: Mutes | undefined;
@@ -31,6 +35,8 @@ const NOTHING: Known = {
 	sessions: undefined,
 	unread: new Set(),
 	filled: undefined,
+	homes: undefined,
+	rows: undefined,
 	paths: new Map(),
 	mutes: undefined,
 };
@@ -107,6 +113,16 @@ export function FillInside(props: { readonly root: WorkspaceId; readonly inside:
 					),
 		[rows],
 	);
+	const homes = useMemo(
+		() =>
+			rows &&
+			new Set(
+				rows
+					.filter(({ kind }) => kind === SessionWorkspace.name)
+					.flatMap(({ path }) => path.slice(-2, -1).map((each) => each.workspace)),
+			),
+		[rows],
+	);
 	// Someone who may see only some places can't list what is below the top: then below each of theirs.
 	const tops = useMemo(() => {
 		if (rows === undefined) return [];
@@ -136,8 +152,16 @@ export function FillInside(props: { readonly root: WorkspaceId; readonly inside:
 	}, [rows, tops, lists, paths, mutes]);
 	useEffect(() => {
 		const above = (sessions ?? []).flatMap(({ row }) => (paths.get(row) ?? []).slice(0, -1));
-		inside.set({ sessions, unread: new Set(above.map(({ workspace }) => workspace)), filled, paths, mutes });
-	}, [inside, sessions, filled, paths, mutes]);
+		inside.set({
+			sessions,
+			unread: new Set(above.map(({ workspace }) => workspace)),
+			filled,
+			homes,
+			rows,
+			paths,
+			mutes,
+		});
+	}, [inside, sessions, filled, homes, rows, paths, mutes]);
 	return tops.map((top) => <UnreadBelow key={top} setLists={setLists} top={top} />);
 }
 

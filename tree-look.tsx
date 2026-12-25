@@ -72,7 +72,7 @@ type OfRow = { readonly row: RailRow };
 type Part = ComponentType<OfRow>;
 
 /** A session is as Pi Roam draws it, but for a muted one: it has no unread mark, and a small bell if it is muted itself. */
-function sessionLook(builtIn: RowLook): RowLook {
+export function sessionLook(builtIn: RowLook): RowLook {
 	const { mark, line } = builtIn;
 	return {
 		...builtIn,

@@ -202,6 +202,9 @@ describe("unread and mute", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.wait(`document.querySelector("[data-coding-rail-open]") !== null`);
 		await w.click("[data-coding-rail-open]");
 		await w.browser.settled(SWITCH);
+		// The drawer slides in.
+		await w.wait(`document.querySelector("[data-coding-drawer]").getBoundingClientRect().x === 0`);
+		await new Promise((done) => setTimeout(done, 400));
 		await w.click(SWITCH);
 		await w.wait(`${list} === "Noise rules"`);
 		await w.browser.size({ width: 1000, height: 1200, phone: false });
