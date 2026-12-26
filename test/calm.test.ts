@@ -257,6 +257,29 @@ describe("the calm list", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.unread(p.at("Plant tulips"), false, w.me, Date.now() + 1_000);
 	});
 
+	it("draws shapes unless the person chooses pixel bots, and changes them at once", async () => {
+		const icon = (name: string) => `document.querySelector('${line(name)} [data-wow-sidebar-shape]')`;
+		const count = (which: string) => `document.querySelectorAll("${SEEN} ${which}").length`;
+		const before = await w.browser.evaluate(`${icon("Bake bread")}.outerHTML`);
+		assert.equal(await w.browser.evaluate(count("[data-wow-sidebar-pixels]")), 0);
+		await w.mute([{ workspace: p.at("Garden"), muted: true }]);
+		await w.figures("pixels");
+		await w.wait(`${count("[data-wow-sidebar-pixels]")} === 7 && ${count("[data-tone]")} === 0`);
+		const look = await w.browser.evaluate<string[]>(
+			`(() => { const i = ${icon("Bake bread")}; return [i.dataset.wowSidebarColor, i.dataset.wowSidebarShape, ${icon("Plant tulips")}.dataset.wowSidebarShape, i.children.length, i.getBoundingClientRect().width].map(String); })()`,
+		);
+		assert.deepEqual(look, ["orange", "awake", "asleep", "2", "28"]);
+		await w.browser.evaluate(
+			`void (location.href += (location.search === "" ? "?" : "&") + "modal=pi.chrome.me/preferences")`,
+		);
+		const choice = `document.querySelector("[data-preference-choice='wow.sidebar.figures']")`;
+		await w.wait(`${choice}?.textContent.includes("Pixel bots")`);
+		await w.figures("shapes");
+		await w.wait(`${count("[data-wow-sidebar-pixels]")} === 0`);
+		assert.equal(await w.browser.evaluate(`${icon("Bake bread")}.outerHTML`), before);
+		assert.deepEqual(w.browser.errors, []);
+	});
+
 	it("folds a main folder with all in it, brings its folders back as they were, and shows a dot on a folded one", async () => {
 		await w.click(row("Beds"));
 		const folded = without("Plant tulips", "Buy soil");
@@ -404,6 +427,19 @@ describe("the calm list", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		}
 	});
 
+	it("opens the form of a new project in a folder from its menu", async () => {
+		const at = await box(line("Shed"));
+		await w.browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x + 90, y: at.y + 12 });
+		await w.click(`${line("Shed")} [data-coding-more]`);
+		await w.wait(menuItem("New project inside"));
+		await w.browser.evaluate(`${menuItem("New project inside")}.click()`);
+		await w.wait(
+			`document.querySelector('[data-things-add-thing="${p.at("Shed")}"]')?.textContent.includes("Folder")`,
+		);
+		await w.press("Escape", "Escape", 27);
+		await w.wait(`document.querySelector("[data-things-add-thing]") === null`);
+	});
+
 	it("is the same list in a pin, without the pin's own line, and the same rows in Unread", async () => {
 		await w.click(pinButton(p.at("Kitchen")));
 		await showsLines(ALL.slice(7, 13));
@@ -492,7 +528,7 @@ describe("the calm list", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await showsLines(ALL);
 	});
 
-	it("shows documents and who else has access, leaves the rest of the things to the tree, and follows a move", async () => {
+	it("shows documents and who else has access, keeps the list with all things, and follows a move", async () => {
 		const by = { kind: "person", person: w.me.person } as const;
 		await w.server.host.root(async (ctx) => {
 			const things = await ctx.get(Things, {});
@@ -524,8 +560,7 @@ describe("the calm list", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		const things = "[data-coding-things-switch]";
 		await w.click(things);
 		await w.wait(`document.querySelector("${things}").dataset.codingThingsSwitch === "all"`);
-		await w.wait(`document.querySelector("${SEEN} [data-wow-sidebar-line]") === null`);
-		await w.wait(`document.querySelector('${SEEN} [data-coding-fold="${p.at("Kitchen")}"]') !== null`);
+		await w.wait(`document.querySelector("${SEEN} [data-wow-sidebar-line=setting]") !== null`);
 		await w.click(things);
 		await showsLines(ALL);
 		await w.click(things);

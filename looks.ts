@@ -9,15 +9,24 @@ export type Look = Pick<StoredLook, "icon" | "outline" | "color">;
 /** The colours to choose from. The style sheet has them for light and dark; their names are stored: never change one. */
 export const COLORS = [
 	"red",
+	"coral",
 	"orange",
+	"amber",
 	"yellow",
+	"lime",
 	"green",
+	"mint",
 	"teal",
+	"cyan",
 	"blue",
+	"navy",
 	"indigo",
 	"purple",
+	"magenta",
 	"pink",
+	"wine",
 	"brown",
+	"slate",
 ] as const;
 export type Color = (typeof COLORS)[number];
 

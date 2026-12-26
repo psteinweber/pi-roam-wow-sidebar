@@ -115,7 +115,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		await w.wait(`document.querySelector('${pinButton(g.club)}')?.textContent === "🌻"`);
 		const pressed = `[...document.querySelectorAll("[data-wow-sidebar-icons] [aria-pressed=true]")].map((b) => b.ariaLabel).join()`;
 		await pick(g.bakery);
-		assert.equal(await w.browser.evaluate(focused), "Search icons or type an emoji");
+		assert.equal(await w.browser.evaluate(focused), "Icon, emoji or website address");
 		assert.equal(await w.browser.evaluate(pressed), "No colour,First letter");
 		assert.ok(
 			await w.browser.evaluate(`document.querySelectorAll("[data-wow-sidebar-icons] section svg").length > 550`),
@@ -231,7 +231,7 @@ describe("in a browser", { skip: BROWSER_SKIP, timeout: 300_000 }, () => {
 		const drawn = await w.browser.evaluate<string[]>(
 			`[...document.querySelectorAll('${pinButton(g.bakery)} [data-wow-sidebar-color] svg, [data-wow-sidebar-seen] [data-coding-fold="${g.bakery}"] [data-wow-sidebar-place] svg')].map((svg) => getComputedStyle(svg).fill)`,
 		);
-		assert.deepEqual(drawn, ["oklch(0.49 0.12 148)", "oklch(0.49 0.12 148)"]);
+		assert.deepEqual(drawn, ["oklch(0.58 0.17 147)", "oklch(0.58 0.17 147)"]);
 		// What 0.1.0 and the version after it read: strictly this shape.
 		assert.deepEqual((await w.pinsOf())[0], { workspace: g.bakery });
 		const [look] = await w.looksOf();

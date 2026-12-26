@@ -291,7 +291,7 @@ it("takes the README's pictures", { skip: BROWSER_SKIP, timeout: 120_000 }, asyn
 });
 
 it("takes the README's pictures of the list", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
-	const w = await world({ viewport: { width: 900, height: 860, phone: false }, listing: "calm" });
+	const w = await world({ viewport: { width: 900, height: 1000, phone: false }, listing: "calm" });
 	try {
 		const { at } = await planted(w, {
 			Kitchen: {
@@ -327,7 +327,7 @@ it("takes the README's pictures of the list", { skip: BROWSER_SKIP, timeout: 120
 		await w.browser.colorScheme("dark");
 		await w.shot("docs-dark", 304);
 		await w.browser.colorScheme("light");
-		await w.browser.size({ ...PHONE, height: 760 });
+		await w.browser.size({ ...PHONE, height: 728 });
 		await w.browser.reload();
 		await w.wait(`document.querySelector("[data-coding-rail-open]") !== null`);
 		await w.click("[data-coding-rail-open]");
@@ -448,3 +448,52 @@ it(
 		}
 	},
 );
+
+it("takes the README's pictures of both looks, side by side", { skip: BROWSER_SKIP, timeout: 120_000 }, async () => {
+	const w = await world({ viewport: { width: 900, height: 900, phone: false }, listing: "calm" });
+	try {
+		const { at, unfold } = await planted(w, {
+			"+Finance": { "Budget keeper": 320 },
+			"+Marketing": {
+				"Launch planner": 12,
+				"Newsletter writer": 130,
+				Social: { "Caption writer": 45, "Trend scout": 190 },
+			},
+			"+Shop": { "Price watcher": "unread", "Order desk": 250 },
+			"+Studio": { "Merge helper": 26, "Bug sorter": 560, Design: { "Icon painter": 65 } },
+		});
+		await w.look([
+			{ workspace: at("Marketing"), icon: storedIcon("marketing"), color: "pink" },
+			{ workspace: at("Shop"), icon: storedIcon("shop"), color: "green" },
+			{ workspace: at("Studio"), icon: storedIcon("code"), color: "blue" },
+			{ workspace: at("Finance"), icon: storedIcon("growth"), color: "amber" },
+			{ workspace: at("Design"), icon: storedIcon("design"), color: "purple" },
+		]);
+		const own = (name: string) => ({ workspace: at(name), own: true });
+		await w.space([
+			{ id: "space-week", name: "My week", icon: storedIcon("calendar"), items: [own("Price watcher")] },
+			{ id: "space-tools", name: "Tools", icon: storedIcon("tools"), items: [own("Merge helper")] },
+		]);
+		await w.mute([{ workspace: at("Bug sorter"), muted: true }]);
+		await w.pin(["Marketing", "Shop", "Studio", "Finance"].map(at));
+		await w.open(APP);
+		await unfold();
+		await w.wait(`document.querySelector('[data-coding-row="${at("Icon painter")}"]') !== null`);
+		const bots = (count: number) =>
+			w.wait(`document.querySelectorAll("[data-wow-sidebar-seen] [data-wow-sidebar-pixels]").length === ${count}`);
+		await w.shot("shapes-light", 304);
+		await w.figures("pixels");
+		await bots(10);
+		await w.shot("pixels-light", 304);
+		await w.browser.colorScheme("dark");
+		await w.shot("pixels-dark", 304);
+		await w.figures("shapes");
+		await bots(0);
+		await w.shot("shapes-dark", 304);
+		await w.beside("docs-light-and-dark", ["shapes-light", "shapes-dark"]);
+		await w.beside("docs-pixel-bots", ["pixels-light", "pixels-dark"]);
+		await w.beside("docs-both-looks", ["shapes-light", "pixels-light"]);
+	} finally {
+		await w.end();
+	}
+});

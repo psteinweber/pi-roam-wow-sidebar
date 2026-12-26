@@ -64,8 +64,20 @@
 	fill: color-mix(in oklab, var(--wow-sidebar-body) 30%, var(--semantic-color-background-canvas));
 }
 
+/* Small squares with gaps: they need more than a shape's one area. */
+.shape.bot path:first-child {
+	fill: light-dark(
+		color-mix(in oklab, var(--wow-sidebar-body) 34%, var(--semantic-color-background-canvas)),
+		color-mix(in oklab, var(--wow-sidebar-body) 45%, var(--semantic-color-background-canvas))
+	);
+}
+
+.shape.bot path:last-child {
+	fill: var(--wow-sidebar-body);
+}
+
 /* The open one: a grey shape would be lost on the line's own grey. */
-.line.row > :first-child:has([data-active]) .shape path {
+.line.row > :first-child:has([data-active]) .shape path:first-child {
 	fill: color-mix(in oklab, var(--wow-sidebar-body) 42%, var(--semantic-color-background-canvas));
 }
 
@@ -138,6 +150,7 @@
 .main,
 .sub,
 .top,
+.global,
 .empties,
 .elsewhere {
 	block-size: var(--heading);
@@ -192,7 +205,7 @@
 		background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	}
 
-	.line.row [data-coding-more]:hover::before {
+	.line:is(.row, .setting) [data-coding-more]:hover::before {
 		background: transparent;
 	}
 
@@ -203,7 +216,7 @@
 		background: transparent;
 	}
 
-	.line.row [data-coding-more]:hover,
+	.line:is(.row, .setting) [data-coding-more]:hover,
 	.line:is(.main, .sub, .top) > .heading [data-coding-more]:hover {
 		color: var(--semantic-color-text-primary);
 	}
@@ -216,7 +229,7 @@
 
 .line:is(.main, .sub, .top):has(a:active)::before,
 .line:is(.main, .sub, .top):has(> .heading [data-active])::before,
-.line.row > :first-child:has([data-active]):is(:hover, :not(:hover)) {
+.line:is(.row, .setting) > :first-child:has([data-active]):is(:hover, :not(:hover)) {
 	background: var(--semantic-color-background-fill-ghost-neutral-active);
 }
 
@@ -526,6 +539,112 @@ button.quiet {
 
 @media (hover: hover) {
 	button.quiet:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+/* Its fill keeps clear of the lines around it. */
+.global > .quiet {
+	block-size: calc(100% - 2 * var(--fill-inset));
+	color: var(--heading-color);
+}
+
+/*
+ * A setting: a small grey line on the columns of the sessions. `list.ts` says how high it is and how big its letters are
+ * (`--setting`, `--setting-name`).
+ */
+.setting,
+.settings {
+	display: block;
+}
+
+.look .setting > :first-child,
+.settingsFold {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: var(--shape) minmax(0, 1fr) fit-content(40%);
+	align-items: center;
+	column-gap: var(--behind-shape);
+	block-size: var(--setting);
+	min-block-size: 0;
+	padding-inline: calc(var(--middle) - var(--shape) / 2) var(--rail-row-end, 0.5rem);
+}
+
+.look .setting [data-coding-row-name],
+.settingsFold {
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-font-family-ui);
+	font-size: var(--setting-name);
+	line-height: 1.4;
+}
+
+.settingsFold {
+	grid-template-columns: var(--shape) minmax(0, 1fr) auto 1.25rem;
+	inline-size: 100%;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	cursor: pointer;
+	text-align: start;
+}
+
+.settingsFold > .chevron {
+	justify-content: center;
+	justify-self: end;
+	inline-size: 1.25rem;
+	margin-inline-start: -0.375rem;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.settingIcon {
+	display: inline-flex;
+	justify-self: center;
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.settingIcon > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+/* Where an inherited one comes from. */
+.setting :is([data-coding-thing-from], [data-coding-thing-kind]) {
+	font-size: 0.75rem;
+	font-weight: 400;
+}
+
+/* In the column of the menus' ⋯, which on a phone is further in. */
+@media (width < 48rem) {
+	.settingsFold > .chevron {
+		margin-inline-end: 0.375rem;
+	}
+}
+
+/* A few kinds have a coloured icon. */
+.setting svg {
+	filter: grayscale(1);
+}
+
+.settingName {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.count {
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.settingsFold:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+@media (hover: hover) {
+	.settingsFold:hover {
 		background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	}
 }

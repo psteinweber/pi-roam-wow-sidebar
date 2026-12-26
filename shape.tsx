@@ -1,13 +1,16 @@
-// What stands for a session or a thing in the calm list. A session: a simple shape with two eyes, always the same for the same session, in the colour of the
-// category it is in.
+// What stands for a session or a thing in the calm list. A session: a simple shape with two eyes, or a pixel bot if the
+// person chose them, always the same for the same session, in the colour of the category it is in.
 
+import { useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { type ComponentType, useContext } from "react";
+import { type ComponentType, createContext, useContext } from "react";
 import styles from "./calm.module.css";
 import { categoryOf, figureOf, GAZES, TILTS } from "./figure.ts";
 import { InsideOfTree, useInside } from "./inside.tsx";
+import { FiguresOfList } from "./listing.tsx";
 import { colorOf } from "./looks.ts";
 import { isMuted } from "./mutes.ts";
+import { BOTS, pixelsOf, VIEW } from "./pixels.ts";
 import { BOX, SHAPES } from "./shapes.ts";
 import { LooksOfPlaces } from "./tree-look.tsx";
 
@@ -28,15 +31,20 @@ function useColor(row: RailRow) {
 type Icon = RailModel["look"] extends (row: RailRow) => { readonly icon: infer Found } ? Found : never;
 const tiles = new WeakMap<Icon["component"], ComponentType<{ readonly row: RailRow }>>();
 
+/** Around a line of settings: their icons are as Pi Roam draws them. */
+export const PlainIcons = createContext(false);
+
 /** What stands for a thing, such as a document: its own icon on a square tile, coloured as a session is, without eyes. */
 export function tileOf(icon: Icon): Icon {
 	const known = tiles.get(icon.component);
 	if (known !== undefined) return { kind: "row", component: known };
 	const ThingTile = ({ row }: { readonly row: RailRow }) => {
 		const { color } = useColor(row);
+		const own = icon.kind === "row" ? <icon.component row={row} /> : <icon.component />;
+		if (useContext(PlainIcons)) return own;
 		return (
 			<span className={styles.thing} data-wow-sidebar-color={color} data-wow-sidebar-thing="">
-				{icon.kind === "row" ? <icon.component row={row} /> : <icon.component />}
+				{own}
 			</span>
 		);
 	};
@@ -47,7 +55,10 @@ export function tileOf(icon: Icon): Icon {
 export function Shape({ row }: { readonly row: RailRow }) {
 	const { path, color } = useColor(row);
 	const quiet = useInside(({ mutes }) => mutes !== undefined && isMuted(path, mutes));
-	const { shape, tone, tilt, gaze } = figureOf(row.workspace);
+	const figure = figureOf(row.workspace);
+	const pixels = useContext(FiguresOfList) === "pixels";
+	if (pixels) return <Bot at={pixelsOf(figure)} color={color} quiet={quiet} />;
+	const { shape, tone, tilt, gaze } = figure;
 	const body = SHAPES[shape];
 	if (body === undefined) return null;
 	const [dx, dy] = GAZES[gaze] ?? GAZES[0];
@@ -72,6 +83,27 @@ export function Shape({ row }: { readonly row: RailRow }) {
 					),
 				)}
 			</g>
+		</svg>
+	);
+}
+
+function Bot(props: { readonly at: number; readonly color: string | undefined; readonly quiet: boolean }) {
+	const { at, color, quiet } = props;
+	const narrow = useNarrowViewport();
+	const bot = BOTS[at];
+	if (bot === undefined) return null;
+	return (
+		<svg
+			aria-hidden="true"
+			className={`${styles.shape} ${styles.bot}`}
+			data-wow-sidebar-color={color}
+			data-wow-sidebar-pixels={at}
+			data-wow-sidebar-shape={quiet ? "asleep" : "awake"}
+			focusable="false"
+			viewBox={narrow ? VIEW.phone : VIEW.desktop}
+		>
+			<path d={bot.body} />
+			<path d={quiet ? bot.asleep : bot.awake} />
 		</svg>
 	);
 }

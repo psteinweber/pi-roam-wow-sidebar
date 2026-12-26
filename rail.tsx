@@ -13,8 +13,8 @@ import { CalmTitle, LevelsOfList, modelWithCalmList, modelWithTitle } from "./ca
 import { SwitchCommands } from "./commands.tsx";
 import { FillInside, Inside, InsideOfTree } from "./inside.tsx";
 import { KeepView } from "./keep.tsx";
-import { Levels, ReadView, useFold } from "./levels.tsx";
-import { useListing } from "./listing.tsx";
+import { Levels, ReadView, useFlips, useFold } from "./levels.tsx";
+import { FiguresOfList, useFigures, useListing } from "./listing.tsx";
 import { placesWithIcon } from "./looks.ts";
 import { useMovement } from "./movement.ts";
 import { UNREAD, type View } from "./pin-list.ts";
@@ -58,11 +58,14 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 	const withIcon = placesWithIcon(looks).join();
 	const touch = useTouch();
 	const listing = useListing();
-	// All the things of a place, inherited and switched off ones too, are only in Pi Roam's own tree.
-	const isCalm = listing !== "tree" && model.thingsShown !== "all";
+	const figures = useFigures();
+	const isCalm = listing !== "tree";
 	const [levels] = useState(() => new Levels());
 	const [inside] = useState(() => new Inside());
 	const fold = useFold(model, true);
+	const flips = useFlips();
+	// Spaces and Unread have no place for what is in a session.
+	const things = isCalm && model.thingsShown === "all" && view !== UNREAD && !isSpace(view) ? flips : undefined;
 	const main = rootPath.length + 1;
 	useLayoutEffect(
 		() =>
@@ -79,7 +82,7 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 						space: spaceOf(spaces, view),
 						changeSpaces,
 						ask: (question) => slotOf(host, Asked).set(question),
-						calm: isCalm ? { levels, main, fold } : undefined,
+						calm: isCalm ? { levels, main, fold, things } : undefined,
 					}),
 		[
 			state,
@@ -94,6 +97,7 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 			levels,
 			main,
 			fold,
+			things,
 			spaces,
 			view,
 			changeSpaces,
@@ -156,29 +160,31 @@ function Views({ BuiltIn, model }: { readonly BuiltIn: Rail; readonly model: Rai
 				<LooksOfPlaces value={looks}>
 					<InsideOfTree value={inside}>
 						<ChangeSpaces value={changeSpaces}>
-							<LevelsOfList value={isCalm ? levels : undefined}>
-								{createPortal(
-									<Safe instead={null}>
-										<Row switcher={switcher} />
-										<Questions levels={levels} model={model} switcher={switcher} />
-										<DeleteSpace change={changeSpaces} spaces={spaces} />
-									</Safe>,
-									row,
-								)}
-								{views.map((each) => (
-									<OneView
-										BuiltIn={BuiltIn}
-										key={each ?? "all"}
-										levels={levels}
-										model={isSpace(each) ? flat : looked}
-										space={spaceOf(spaces, each)}
-										pin={each === null ? undefined : pins.get(each)}
-										seen={each === current}
-										view={each}
-										waits={view === undefined || listing === undefined}
-									/>
-								))}
-							</LevelsOfList>
+							<FiguresOfList value={figures}>
+								<LevelsOfList value={isCalm ? levels : undefined}>
+									{createPortal(
+										<Safe instead={null}>
+											<Row switcher={switcher} />
+											<Questions levels={levels} model={model} switcher={switcher} />
+											<DeleteSpace change={changeSpaces} spaces={spaces} />
+										</Safe>,
+										row,
+									)}
+									{views.map((each) => (
+										<OneView
+											BuiltIn={BuiltIn}
+											key={each ?? "all"}
+											levels={levels}
+											model={isSpace(each) ? flat : looked}
+											space={spaceOf(spaces, each)}
+											pin={each === null ? undefined : pins.get(each)}
+											seen={each === current}
+											view={each}
+											waits={view === undefined || listing === undefined}
+										/>
+									))}
+								</LevelsOfList>
+							</FiguresOfList>
 						</ChangeSpaces>
 					</InsideOfTree>
 				</LooksOfPlaces>

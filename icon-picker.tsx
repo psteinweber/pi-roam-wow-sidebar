@@ -1,5 +1,5 @@
 // Choosing a place's icon and colour: a search over the library, a row of colours, the icons. Any emoji typed in the
-// search is taken as it is. The library is fetched when this first opens.
+// search is taken as it is, and for a website's address its icon. The library is fetched when this first opens.
 
 import { BACKGROUND_CONTEXT, reportError } from "@earendil-works/pi-roam/v1";
 import {
@@ -11,6 +11,7 @@ import {
 	usePopup,
 } from "@earendil-works/pi-roam/v1/web";
 import { type KeyboardEvent, memo, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { siteOf } from "./favicon.ts";
 import { emojiIn, faceOf, ICON_NAMES, storedIcon } from "./icons.ts";
 import file from "./library/icons.txt?url";
 import { type Library, type LibraryIcon, readLibrary, searchLibrary } from "./library.ts";
@@ -18,6 +19,7 @@ import { COLORS, colorOf, type Look } from "./looks.ts";
 import { messages } from "./messages.ts";
 import { Face } from "./pin-face.tsx";
 import styles from "./sidebar.module.css";
+import { useSite } from "./site-icon.tsx";
 import { Tip } from "./tip.tsx";
 
 let loaded: Library | undefined;
@@ -85,6 +87,8 @@ export function IconPicker(props: {
 	});
 	// One function for good: a colour doesn't draw several hundred icons again.
 	const [pickIcon] = useState(() => (icon: LibraryIcon) => latest.current(icon.stored, icon.outline));
+	const [pickSite] = useState(() => (icon: string) => latest.current(icon));
+	const site = useSite(query, pickSite);
 	const found = useMemo(
 		() => (query.trim() === "" || typeof library === "string" ? undefined : searchLibrary(library, query)),
 		[library, query],
@@ -92,13 +96,15 @@ export function IconPicker(props: {
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (event.nativeEvent.isComposing) return;
 		const inField = event.target instanceof HTMLInputElement;
-		if (inField && event.key === "Enter" && found?.[0] !== undefined) pickIcon(found[0]);
+		if (inField && event.key === "Enter" && site !== undefined) void site.use();
+		else if (inField && event.key === "Enter" && found?.[0] !== undefined) pickIcon(found[0]);
 		else if (inField && event.key === "ArrowDown") list.current?.querySelector("button")?.focus();
 		else return;
 		event.preventDefault();
 	};
 	const language = t("library") === "de" ? "de" : "en";
-	const stored = faceOf(look.icon, look.outline).kind === "letters" ? undefined : look.icon;
+	const own = faceOf(look.icon, look.outline);
+	const stored = own.kind === "letters" ? undefined : look.icon;
 	return (
 		<Popover.Root popup={popup}>
 			<Popover.Portal>
@@ -115,7 +121,7 @@ export function IconPicker(props: {
 					>
 						<SearchField
 							onChange={(text) => {
-								const emoji = emojiIn(text);
+								const emoji = siteOf(text) === undefined ? emojiIn(text) : undefined;
 								if (emoji !== undefined) return pick(emoji);
 								setQuery(text);
 								list.current?.scrollTo(0, 0);
@@ -132,9 +138,12 @@ export function IconPicker(props: {
 							ref={list}
 							tabIndex={-1}
 						>
+							{site?.line}
 							{found !== undefined ? (
 								found.length === 0 ? (
-									<output className={styles.quiet}>{t("noIcons")}</output>
+									site !== undefined ? null : (
+										<output className={styles.quiet}>{t("noIcons")}</output>
+									)
 								) : (
 									<div className={styles.grid}>
 										<Icons icons={found} language={language} on={stored} onPick={pickIcon} />
@@ -156,6 +165,11 @@ export function IconPicker(props: {
 													<span className={styles.letters}>{letters}</span>
 												)}
 											</Choice>
+											{own.kind === "site" ? (
+												<Choice label={t("siteIcon")} on onPick={() => pick(look.icon)}>
+													<Face letters="" look={look} />
+												</Choice>
+											) : null}
 											{library === "failed" ? (
 												ICON_NAMES.map((each) => (
 													<Choice

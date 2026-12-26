@@ -210,49 +210,96 @@
 	inline-size: 24px;
 }
 
-/* The colours, under a name of the plugin's own: a page has one list of registered properties. One lightness each for light and dark, so that all read equally well, also as a letter. */
+/* A website's icon, in its own colours. The faint edge keeps a dark one recognisable on dark, and a white one on light. */
+.site {
+	--edge: drop-shadow(0 0 0.5px light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.75)));
+
+	inline-size: 14px;
+	block-size: 14px;
+	border-radius: 3px;
+	filter: var(--edge) var(--edge);
+	pointer-events: none;
+}
+
+/* The colours, under a name of the plugin's own: a page has one list of registered properties. Bright ones, each with a shade for light and one for dark: the lightest are weaker on white. */
 [data-wow-sidebar-color] {
 	color: var(--wow-sidebar-tint);
 }
 
 [data-wow-sidebar-color="red"] {
-	--wow-sidebar-tint: light-dark(oklch(51% 0.17 25), oklch(75% 0.13 25));
+	--wow-sidebar-tint: light-dark(oklch(57% 0.22 27), oklch(70% 0.19 25));
+}
+
+[data-wow-sidebar-color="coral"] {
+	--wow-sidebar-tint: light-dark(oklch(66% 0.19 38), oklch(76% 0.15 38));
 }
 
 [data-wow-sidebar-color="orange"] {
-	--wow-sidebar-tint: light-dark(oklch(51% 0.13 48), oklch(77% 0.13 55));
+	--wow-sidebar-tint: light-dark(oklch(67% 0.175 52), oklch(79% 0.155 58));
+}
+
+[data-wow-sidebar-color="amber"] {
+	--wow-sidebar-tint: light-dark(oklch(69% 0.15 72), oklch(83% 0.155 78));
 }
 
 [data-wow-sidebar-color="yellow"] {
-	--wow-sidebar-tint: light-dark(oklch(50% 0.1 85), oklch(82% 0.13 90));
+	--wow-sidebar-tint: light-dark(oklch(72% 0.15 92), oklch(89% 0.17 98));
+}
+
+[data-wow-sidebar-color="lime"] {
+	--wow-sidebar-tint: light-dark(oklch(66% 0.18 127), oklch(86% 0.2 125));
 }
 
 [data-wow-sidebar-color="green"] {
-	--wow-sidebar-tint: light-dark(oklch(49% 0.12 148), oklch(77% 0.13 148));
+	--wow-sidebar-tint: light-dark(oklch(58% 0.17 147), oklch(76% 0.19 148));
+}
+
+[data-wow-sidebar-color="mint"] {
+	--wow-sidebar-tint: light-dark(oklch(66% 0.14 165), oklch(84% 0.14 168));
 }
 
 [data-wow-sidebar-color="teal"] {
-	--wow-sidebar-tint: light-dark(oklch(49% 0.08 195), oklch(78% 0.1 195));
+	--wow-sidebar-tint: light-dark(oklch(57% 0.1 192), oklch(76% 0.11 192));
+}
+
+[data-wow-sidebar-color="cyan"] {
+	--wow-sidebar-tint: light-dark(oklch(65% 0.125 222), oklch(82% 0.12 215));
 }
 
 [data-wow-sidebar-color="blue"] {
-	--wow-sidebar-tint: light-dark(oklch(50% 0.13 245), oklch(76% 0.11 240));
+	--wow-sidebar-tint: light-dark(oklch(56% 0.2 257), oklch(71% 0.16 253));
+}
+
+[data-wow-sidebar-color="navy"] {
+	--wow-sidebar-tint: light-dark(oklch(37% 0.13 264), oklch(62% 0.13 264));
 }
 
 [data-wow-sidebar-color="indigo"] {
-	--wow-sidebar-tint: light-dark(oklch(51% 0.18 275), oklch(74% 0.12 275));
+	--wow-sidebar-tint: light-dark(oklch(51% 0.24 278), oklch(69% 0.17 280));
 }
 
 [data-wow-sidebar-color="purple"] {
-	--wow-sidebar-tint: light-dark(oklch(51% 0.18 308), oklch(76% 0.13 308));
+	--wow-sidebar-tint: light-dark(oklch(54% 0.24 303), oklch(74% 0.18 305));
+}
+
+[data-wow-sidebar-color="magenta"] {
+	--wow-sidebar-tint: light-dark(oklch(61% 0.26 326), oklch(77% 0.2 326));
 }
 
 [data-wow-sidebar-color="pink"] {
-	--wow-sidebar-tint: light-dark(oklch(51% 0.17 355), oklch(77% 0.13 355));
+	--wow-sidebar-tint: light-dark(oklch(63% 0.23 358), oklch(78% 0.16 355));
+}
+
+[data-wow-sidebar-color="wine"] {
+	--wow-sidebar-tint: light-dark(oklch(41% 0.14 14), oklch(62% 0.14 12));
 }
 
 [data-wow-sidebar-color="brown"] {
-	--wow-sidebar-tint: light-dark(oklch(48% 0.06 50), oklch(73% 0.055 60));
+	--wow-sidebar-tint: light-dark(oklch(48% 0.085 52), oklch(69% 0.075 60));
+}
+
+[data-wow-sidebar-color="slate"] {
+	--wow-sidebar-tint: light-dark(oklch(50% 0.045 255), oklch(72% 0.04 250));
 }
 
 .choice[aria-pressed="true"] {
@@ -289,7 +336,7 @@
 }
 
 /* Inside its edge: the scrolling list would cut a ring around it. */
-:is(.choice, .color):focus-visible {
+:is(.choice, .color, .siteLine):focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
 }
@@ -368,15 +415,15 @@
 	overflow: hidden;
 }
 
+/* Two even rows. */
 .colors {
-	display: flex;
-	justify-content: space-between;
+	display: grid;
+	grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 
 .color {
 	position: relative;
 	display: inline-flex;
-	flex: 1;
 	align-items: center;
 	justify-content: center;
 	block-size: 1.5rem;
@@ -414,6 +461,8 @@
 /* Always as high, so that nothing moves while a search finds more or less. */
 .library {
 	flex: 0 1 17rem;
+	/* As wide as its icons, also while there are none. */
+	min-inline-size: calc(8 * var(--choice-size) + 1rem);
 	min-block-size: 6rem;
 	overflow-y: auto;
 	overscroll-behavior: contain;
@@ -444,6 +493,44 @@
 .choice {
 	block-size: var(--choice-size);
 	inline-size: var(--choice-size);
+}
+
+.siteLine {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: var(--choice-size);
+	padding: 0 var(--semantic-dimension-space-padding-x-small);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.siteLine > svg {
+	flex: none;
+	block-size: 24px;
+	inline-size: 24px;
+}
+
+.siteText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.siteMissing {
+	display: block;
+	/* It wraps, and doesn't make the picker wider. */
+	contain: inline-size;
+	padding: var(--semantic-dimension-space-padding-x-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
 }
 
 /* The icons show the chosen colour before one is chosen. */

@@ -2,21 +2,24 @@
 // nothing is indented. `list.ts` says which lines there are.
 //
 // Every session and every folder is Pi Roam's own row (`RailRowView`), with its link, menu, rename, marks and dragging.
-// Around it are only the fold, the plus and the names of the folders between. A press on a folder folds it. Pi Roam's own section goes on drawing the
+// Settings, when all things show, are its rows too, as small grey lines on the same columns. Around it are only the fold, the plus and the names of the folders between. A press on a folder folds it. Pi Roam's own section goes on drawing the
 // Archive. If anything here fails, that section shows the whole tree again.
 
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { thingsMessages, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	AddIcon,
 	ErrorLine,
 	FolderIcon,
 	KeyboardArrowDownIcon,
+	LayersIcon,
 	plugin,
+	SubdirectoryArrowRightIcon,
 	useLinks,
 	useMessages,
 	useNarrowViewport,
 	usePageSlot,
+	VisibilityOffIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import {
 	type CodingRailSection,
@@ -42,8 +45,8 @@ import {
 import styles from "./calm.module.css";
 import { useInside, useUnreadIn } from "./inside.tsx";
 import { usePinnedIn } from "./keep.tsx";
-import { type Levels, useFold } from "./levels.tsx";
-import { DESKTOP, type Line, linesOf, PHONE, type PlaceRow, startsOf } from "./list.ts";
+import { type Levels, useFlipped, useFold } from "./levels.tsx";
+import { DESKTOP, type Heights, type Line, linesOf, PHONE, type PlaceRow, startsOf } from "./list.ts";
 import { hasIcon } from "./looks.ts";
 import { messages } from "./messages.ts";
 import { CALM_LIST, SHOW_OPENED } from "./movement.ts";
@@ -51,7 +54,7 @@ import { Face } from "./pin-face.tsx";
 import { PinOfView, rowOf } from "./pin-model.tsx";
 import { wowSidebarPlugin } from "./plugin.ts";
 import { Safe } from "./safe.tsx";
-import { Shape, tileOf } from "./shape.tsx";
+import { PlainIcons, Shape, tileOf } from "./shape.tsx";
 import { Bell, LooksOfPlaces, sessionLook } from "./tree-look.tsx";
 import { START } from "./view.ts";
 import { rem, useDrawn } from "./window.ts";
@@ -129,6 +132,7 @@ function CalmList(props: { readonly root: WorkspaceId; readonly model: RailModel
 	const homes = useInside((known) => known.homes);
 	const hidden = usePinnedIn(root);
 	const [shownEmpties, setShownEmpties] = usePageSlot(EmptiesShown);
+	const [flipped, flip] = useFlipped();
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `version` says that `levels` has something new.
 	const lines = useMemo(
 		() =>
@@ -140,10 +144,11 @@ function CalmList(props: { readonly root: WorkspaceId; readonly model: RailModel
 					isHome: (workspace) => homes?.has(workspace) !== false,
 					showsEmpties: (workspace) => shownEmpties.includes(workspace),
 					hidden,
+					isFlipped: (key) => flipped.includes(key),
 				},
 				inside,
 			),
-		[root, levels, version, homes, shownEmpties, hidden, inside],
+		[root, levels, version, homes, shownEmpties, hidden, flipped, inside],
 	);
 	const showEmpties = useCallback(
 		(workspace: WorkspaceId, open: boolean) =>
@@ -151,7 +156,16 @@ function CalmList(props: { readonly root: WorkspaceId; readonly model: RailModel
 		[shownEmpties, setShownEmpties],
 	);
 	const { t } = useMessages(messages);
-	return <Lines label={pin?.name ?? t("all")} lines={lines} model={model} root={root} showEmpties={showEmpties} />;
+	return (
+		<Lines
+			flip={flip}
+			label={pin?.name ?? t("all")}
+			lines={lines}
+			model={model}
+			root={root}
+			showEmpties={showEmpties}
+		/>
+	);
 }
 
 /** The lines as they are drawn: only those near the window in a long list. */
@@ -161,10 +175,13 @@ export function Lines(props: {
 	readonly lines: readonly Line[];
 	readonly label: string;
 	readonly showEmpties: (workspace: WorkspaceId, open: boolean) => void;
+	/** Folds or opens a line of settings, by its key. */
+	readonly flip: (key: string) => void;
 }) {
-	const { root, model, lines, label, showEmpties } = props;
+	const { root, model, lines, label, showEmpties, flip } = props;
 	const narrow = useNarrowViewport();
-	const starts = useMemo(() => startsOf(lines, narrow ? PHONE : DESKTOP), [lines, narrow]);
+	const heights = narrow ? PHONE : DESKTOP;
+	const starts = useMemo(() => startsOf(lines, heights), [lines, heights]);
 	const list = useRef<HTMLUListElement>(null);
 	const { first, last, show } = useDrawn(list, starts);
 	const whole = useHeightsDiffer(list, lines);
@@ -190,7 +207,13 @@ export function Lines(props: {
 		return size > 0 ? <li aria-hidden="true" className={styles.gap} style={{ blockSize: `${size}rem` }} /> : null;
 	};
 	return (
-		<ul aria-label={label} className={styles.list} ref={list} {...{ [CALM_LIST]: root }}>
+		<ul
+			aria-label={label}
+			className={styles.list}
+			ref={list}
+			style={settingSizes(heights)}
+			{...{ [CALM_LIST]: root }}
+		>
 			{drawn.flatMap(({ at, line }) => {
 				const before = gap(at);
 				end = at + 1;
@@ -198,6 +221,7 @@ export function Lines(props: {
 					<Item
 						at={at + 1}
 						count={lines.length}
+						flip={flip}
 						hold={hold}
 						key={line.key}
 						line={line}
@@ -212,18 +236,24 @@ export function Lines(props: {
 	);
 }
 
+const settingSizes = ({ setting, settingName }: Heights) =>
+	({ "--setting": `${setting}rem`, "--setting-name": `${settingName}rem` }) as CSSProperties;
+
 const Gap = ({ children }: { readonly children: React.ReactNode }) => children;
 
 /** Pi Roam's rows are as high as the style sheet says, or, if that changes one day, all of them are drawn. */
 function useHeightsDiffer(list: React.RefObject<HTMLElement | null>, lines: readonly Line[]): boolean {
 	const [differ, setDiffer] = useState(false);
 	const known = lines.length > 0;
+	const settings = lines.some(({ kind }) => kind === "setting");
 	useEffect(() => {
-		const row = list.current?.querySelector<HTMLElement>(`[data-wow-sidebar-line="row"]`);
-		if (!known || !row?.checkVisibility()) return;
-		const want = Number.parseFloat(getComputedStyle(row).getPropertyValue("--row")) * rem();
-		if (Math.abs(row.getBoundingClientRect().height - want) > 1) setDiffer(true);
-	}, [known, list]);
+		for (const kind of [...(known ? ["row"] : []), ...(settings ? ["setting"] : [])]) {
+			const row = list.current?.querySelector<HTMLElement>(`[data-wow-sidebar-line="${kind}"]`);
+			if (!row?.checkVisibility()) continue;
+			const want = Number.parseFloat(getComputedStyle(row).getPropertyValue(`--${kind}`)) * rem();
+			if (Math.abs(row.getBoundingClientRect().height - want) > 1) setDiffer(true);
+		}
+	}, [known, settings, list]);
 	return differ;
 }
 
@@ -234,17 +264,20 @@ function useShowOpened(
 	show: (at: number) => void,
 ): void {
 	const route = useRoute();
-	const opened = route.kind === "target" ? route.target.workspace : undefined;
+	const target = route.kind === "target" ? route.target : undefined;
+	const opened = target?.workspace;
+	const thing = target?.kind === "thing" ? `${target.workspace} ${target.thing}` : undefined;
 	useLayoutEffect(() => {
 		const element = list.current;
 		if (element === null) return;
 		const onAsked = () => {
-			const at = lines.findIndex(({ key }) => key === opened);
+			const own = lines.findIndex(({ key }) => key === thing);
+			const at = own === -1 ? lines.findIndex(({ key }) => key === opened) : own;
 			if (at !== -1) show(at);
 		};
 		element.addEventListener(SHOW_OPENED, onAsked);
 		return () => element.removeEventListener(SHOW_OPENED, onAsked);
-	}, [list, lines, opened, show]);
+	}, [list, lines, opened, thing, show]);
 }
 
 type ItemProps = {
@@ -254,10 +287,11 @@ type ItemProps = {
 	readonly models: Models;
 	readonly hold: (key: string) => void;
 	readonly showEmpties: (workspace: WorkspaceId, open: boolean) => void;
+	readonly flip: (key: string) => void;
 };
 
 const Item = memo(
-	function Item({ line, at, count, models, hold, showEmpties }: ItemProps) {
+	function Item({ line, at, count, models, hold, showEmpties, flip }: ItemProps) {
 		const row = "row" in line ? line.row : undefined;
 		return (
 			<li
@@ -266,14 +300,16 @@ const Item = memo(
 				className={`${styles.line} ${styles[line.kind] ?? ""}`}
 				data-bare={line.kind === "top" || ("bare" in line && line.bare) ? "" : undefined}
 				data-coding-item={row === undefined ? undefined : row.kind === "thing" ? row.thing : row.workspace}
-				data-coding-item-of={row === undefined ? undefined : line.kind === "row" ? "session" : "place"}
+				data-coding-item-of={
+					row === undefined || line.kind === "setting" ? undefined : line.kind === "row" ? "session" : "place"
+				}
 				data-wow-sidebar-key={line.key}
 				data-wow-sidebar-line={line.kind}
 				data-wow-sidebar-twin={"twin" in line && line.twin ? "" : undefined}
 				onFocus={() => hold(line.key)}
 				style={"where" in line && line.where !== undefined ? whereOf(line.where) : undefined}
 			>
-				<Drawn line={line} models={models} showEmpties={showEmpties} />
+				<Drawn flip={flip} line={line} models={models} showEmpties={showEmpties} />
 			</li>
 		);
 	},
@@ -281,6 +317,7 @@ const Item = memo(
 		a.models === b.models &&
 		a.hold === b.hold &&
 		a.showEmpties === b.showEmpties &&
+		a.flip === b.flip &&
 		a.at === b.at &&
 		a.count === b.count &&
 		sameLine(a.line, b.line),
@@ -300,15 +337,15 @@ function sameLine(a: Line, b: Line): boolean {
 	});
 }
 
-type DrawnProps = Pick<ItemProps, "line" | "models" | "showEmpties">;
+type DrawnProps = Pick<ItemProps, "line" | "models" | "showEmpties" | "flip">;
 
 /** Apart from its place in the list: a session that moves to the top moves all below it, and draws none of them. */
 const Drawn = memo(
 	DrawnLine,
-	(a, b) => a.models === b.models && a.showEmpties === b.showEmpties && sameLine(a.line, b.line),
+	(a, b) => a.models === b.models && a.showEmpties === b.showEmpties && a.flip === b.flip && sameLine(a.line, b.line),
 );
 
-function DrawnLine({ line, models, showEmpties }: DrawnProps) {
+function DrawnLine({ line, models, showEmpties, flip }: DrawnProps) {
 	const { t } = useMessages(messages);
 	switch (line.kind) {
 		case "row":
@@ -324,7 +361,7 @@ function DrawnLine({ line, models, showEmpties }: DrawnProps) {
 						<Step key={step.workspace} model={models.folder} row={step} />
 					))}
 					<Heading
-						fold={line.bare || line.row.presence.kind === "inert" ? undefined : line.open}
+						fold={!line.folds || line.row.presence.kind === "inert" ? undefined : line.open}
 						inner
 						model={models.folder}
 						row={line.row}
@@ -340,15 +377,71 @@ function DrawnLine({ line, models, showEmpties }: DrawnProps) {
 					onClick={() => showEmpties(line.of, !line.open)}
 					type="button"
 				>
-					{t("empties", line.count)}
+					{line.settings === 0 ? t("empties", line.count) : t("emptiesWith", line.count, line.settings)}
 					<Chevron open={line.open} />
 				</button>
 			);
+		case "setting":
+			return (
+				<PlainIcons value={true}>
+					<RailRowView model={models.row} row={line.row} />
+				</PlainIcons>
+			);
+		case "settings":
+			return <SettingsFold flip={flip} line={line} />;
+		case "global":
+			return <Global flip={flip} line={line} model={models.row} />;
 		case "elsewhere":
 			return <span className={styles.quiet}>{t("inPinned", line.count)}</span>;
 		case "failed":
 			return <ErrorLine text={line.text} />;
 	}
+}
+
+type Folding<Kind> = {
+	readonly line: Extract<Line, { readonly kind: Kind }>;
+	readonly flip: (key: string) => void;
+};
+
+const FOLD_ICONS = {
+	above: SubdirectoryArrowRightIcon,
+	hidden: VisibilityOffIcon,
+	session: LayersIcon,
+	group: FolderIcon,
+} as const;
+
+/** As a setting's row, with a count and a chevron at its end. */
+function SettingsFold({ line, flip }: Folding<"settings">) {
+	const { t } = useMessages(messages);
+	const { of, icon: Icon = FOLD_ICONS[of], title, count, open, key } = line;
+	return (
+		<button
+			aria-expanded={open}
+			className={styles.settingsFold}
+			data-wow-sidebar-settings={of}
+			onClick={() => flip(key)}
+			type="button"
+		>
+			<span className={styles.settingIcon}>
+				<Icon />
+			</span>
+			<span className={styles.settingName}>{of === "group" ? title : t(of)}</span>
+			<span className={styles.count}>{count}</span>
+			<Chevron open={open} />
+		</button>
+	);
+}
+
+/** Pi Roam's own word for its top level, as in its tree. A rail that starts lower has that place's name. */
+function Global({ line, flip, model }: Folding<"global"> & { readonly model: RailModel }) {
+	const { t } = useMessages(thingsMessages);
+	const name = model.source.useName(model.root);
+	return (
+		<button aria-expanded={line.open} className={styles.quiet} onClick={() => flip(line.key)} type="button">
+			{model.rootPath.length === 1 ? t("root") : name.kind === "ready" ? name.value : null}
+			<Chevron open={line.open} />
+		</button>
+	);
 }
 
 /** The line above a view that is no place: words alone, where a pin has its heading. */

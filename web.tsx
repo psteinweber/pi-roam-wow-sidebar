@@ -6,9 +6,9 @@ import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { ROW_ACTIONS } from "./actions.ts";
 import { aroundBuiltIn } from "./built-in.ts";
 import { switchCommands } from "./commands.tsx";
-import { ListingPicker } from "./listing.tsx";
+import { FiguresPicker, ListingPicker } from "./listing.tsx";
 import { messages } from "./messages.ts";
-import { Listing } from "./own.ts";
+import { Figures, Listing } from "./own.ts";
 import { railAround } from "./rail.tsx";
 
 export default defineFacet((host, self) => {
@@ -21,6 +21,13 @@ export default defineFacet((host, self) => {
 		description: messages.message("listingWords"),
 		group: messages.message("sidebar"),
 		component: ListingPicker,
+	});
+	preferenceView(self, {
+		preference: Figures,
+		title: messages.message("figures"),
+		description: messages.message("figuresWords"),
+		group: messages.message("sidebar"),
+		component: FiguresPicker,
 	});
 	self.contribute(Translations, messages.translations);
 });

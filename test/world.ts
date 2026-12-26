@@ -1,5 +1,5 @@
 // Invented projects and sessions on a real test server, and the plugin's page in a real browser.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -28,6 +28,7 @@ import {
 import { type IconName, storedIcon } from "../icons.ts";
 import type { Color } from "../looks.ts";
 import {
+	Figures,
 	Listing,
 	Looks,
 	Mutes,
@@ -50,12 +51,16 @@ export const TITLE = `[...document.querySelectorAll("[data-wow-sidebar-title] [d
 export const pinButton = (workspace: string) => `[data-wow-sidebar-pin="${workspace}"]`;
 
 export async function world(
-	options: Partial<OpenPageOptions> & { readonly plugin?: boolean; readonly listing?: "calm" | "tree" } = {},
+	options: Partial<OpenPageOptions> & {
+		readonly plugin?: boolean;
+		readonly listing?: "calm" | "tree" /** A file with a `NET`. */;
+		readonly sites?: string;
+	} = {},
 ) {
-	const copy = await pluginCopy();
+	const copy = await pluginCopy(undefined, options.sites);
 	const folder = ids.folder(await mkdtemp(join(tmpdir(), "wow-sidebar-projects-")));
 	await mkdir(SHOTS, { recursive: true });
-	const { plugin = true, listing = "tree", ...page } = options;
+	const { plugin = true, listing = "tree", sites: _, ...page } = options;
 	const opened = await openPage({ plugins: plugin ? [copy.dir] : [], as: owner, viewport: DESKTOP, ...page }, context);
 	const { server, browser } = opened;
 	const me = opened.as;
@@ -89,6 +94,10 @@ export async function world(
 	const list = (value: "calm" | "tree", who: PagePerson = me) =>
 		as(who, async (ctx) => {
 			await (await ctx.get(MyPreferences, { key: Listing.name })).set({ version: Listing.version, value }, ctx);
+		});
+	const figures = (value: "shapes" | "pixels", who: PagePerson = me) =>
+		as(who, async (ctx) => {
+			await (await ctx.get(MyPreferences, { key: Figures.name })).set({ version: Figures.version, value }, ctx);
 		});
 	if (plugin) await list(listing);
 	const frame = async (name: string, width?: number) => {
@@ -137,6 +146,8 @@ export async function world(
 			}),
 		/** The calm list, or Pi Roam's own tree. */
 		list,
+		/** What stands for a session in the calm list. */
+		figures,
 		pin: (pins: readonly (WorkspaceId | Pin)[], who: PagePerson = me) =>
 			as(who, async (ctx) => {
 				const value = pins.map((pin) => (typeof pin === "string" ? { workspace: pin } : pin));
@@ -200,6 +211,30 @@ export async function world(
 			await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 450, y: 5 });
 			await browser.evaluate("document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 450)))");
 			await frame(name, width);
+		},
+		/** Pictures already taken, next to each other in one. */
+		beside: async (name: string, names: readonly string[]) => {
+			const pictures = await Promise.all(names.map((each) => readFile(join(SHOTS, `${each}.png`), "base64")));
+			const data = await browser.evaluate<string>(
+				`(async () => {
+					const all = await Promise.all(${JSON.stringify(pictures)}.map(async (data) => {
+						const image = new Image();
+						image.src = "data:image/png;base64," + data;
+						await image.decode();
+						return image;
+					}));
+					const canvas = document.createElement("canvas");
+					canvas.width = all.reduce((sum, { width }) => sum + width, 0);
+					canvas.height = all[0].height;
+					let x = 0;
+					for (const image of all) {
+						canvas.getContext("2d").drawImage(image, x, 0);
+						x += image.width;
+					}
+					return canvas.toDataURL("image/png").split(",")[1];
+				})()`,
+			);
+			await writeFile(join(SHOTS, `${name}.png`), Buffer.from(data, "base64"));
 		},
 		end: async () => {
 			try {

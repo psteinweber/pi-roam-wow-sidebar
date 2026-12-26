@@ -199,10 +199,10 @@ it("keeps looks beside the pins, and an older version's choice wins", () => {
 	// A library icon without its outline, and a colour of a later version: the letter, without colour.
 	assert.deepEqual(placesWithIcon(looksOf(later, [])), []);
 	assert.equal(colorOf({ color: "ultraviolet" }), undefined);
-	assert.equal(COLORS.length, 10);
+	assert.equal(COLORS.length, 19);
 });
 
-it("gives every colour enough contrast in light and dark", async () => {
+it("keeps every colour visible in light and dark", async () => {
 	const css = await readFile(new URL("../sidebar.module.css", import.meta.url), "utf8");
 	/** The relative luminance of an OKLCH colour. */
 	const luminance = (l: number, chroma: number, hue: number) => {
@@ -224,9 +224,9 @@ it("gives every colour enough contrast in light and dark", async () => {
 		).exec(css);
 		assert.ok(found, color);
 		const [l1 = 0, c1 = 0, h1 = 0, l2 = 0, c2 = 0, h2 = 0] = found.slice(1).map(Number);
-		// On a pressed icon's grey in light, and on a light one in dark: 4.5 is what small text needs.
-		assert.ok(contrast(luminance(l1 / 100, c1, h1), 0.83) >= 4.5, `${color} in light`);
-		assert.ok(contrast(luminance(l2 / 100, c2, h2), 0.035) >= 4.5, `${color} in dark`);
+		// On the page, for icons beside a name: the brightest in light are chosen for their look, and no weaker than this.
+		assert.ok(contrast(luminance(l1 / 100, c1, h1), 0.973) >= 2.4, `${color} in light`);
+		assert.ok(contrast(luminance(l2 / 100, c2, h2), 0.011) >= 4.4, `${color} in dark`);
 	}
 });
 

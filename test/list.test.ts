@@ -6,6 +6,7 @@ import { categoryOf, figureOf, TONES } from "../figure.ts";
 import {
 	DESKTOP,
 	filledIn,
+	foldKey,
 	heightOf,
 	type Known,
 	type Level,
@@ -14,7 +15,9 @@ import {
 	linesOf,
 	type PlaceRow,
 	startsOf,
+	type Things,
 } from "../list.ts";
+import { BOTS, PIXELS, pixelsOf } from "../pixels.ts";
 import { SHAPES } from "../shapes.ts";
 
 /** A name for a session, a tree for a folder. */
@@ -40,6 +43,7 @@ function knownOf(tree: Tree, more: Partial<Known> = {}): Known {
 		isHome: () => false,
 		showsEmpties: () => false,
 		hidden: new Set(),
+		isFlipped: () => false,
 		...more,
 	};
 }
@@ -55,6 +59,10 @@ const say = (lines: readonly Line[]) =>
 				return `(${line.row.name})`;
 			case "sub":
 				return `## ${[...line.steps, line.row].map(({ name }) => name).join(" › ")}${line.bare ? " (bare)" : ""}`;
+			case "setting":
+				return `- ${line.row.name}`;
+			case "settings":
+				return `+ ${line.title ?? line.of} ${line.count}`;
 			default:
 				return `${line.kind} ${"count" in line ? line.count : ""}`;
 		}
@@ -166,8 +174,94 @@ it("says so when a folder's sessions are in the Pinned group, or when it can't b
 	assert.deepEqual(say(linesOf(id("root"), { ...known, read }, false)), ["failed ", "(Shop)"]);
 });
 
+/** `here` with a number is a group of so many. */
+function thingsOf(workspace: string, here: Readonly<Record<string, number>>, above = 0, hidden: string[] = []): Things {
+	const row = (name: string) => ({ kind: "thing", workspace, thing: name, name });
+	const group = (title: string, count: number) => ({
+		group: { key: title, title },
+		rows: Array.from({ length: count }, (_, at) => row(count === 1 ? title : `${title} ${at + 1}`)),
+	});
+	return {
+		kind: "ready",
+		content: [],
+		here: Object.entries(here).map(([title, count]) => group(title, count)),
+		above: above === 0 ? [] : [group("above", above)],
+		aboveCount: above,
+		hidden: hidden.map(row),
+	} as unknown as Things;
+}
+
+const THINGS: Readonly<Record<string, Things>> = {
+	root: thingsOf("root", { Tools: 2, Vault: 1 }),
+	Marketing: thingsOf("Marketing", { "Club rules": 1 }, 2, ["Old rules"]),
+	Recipes: thingsOf("Recipes", { "Recipe rules": 1 }),
+	Older: thingsOf("Older", { "Older rules": 1 }),
+	People: thingsOf("People", { "People rules": 1 }),
+	photos: thingsOf("photos", { Agent: 1 }),
+};
+function withThings(more: Partial<Known> = {}): Known {
+	const known = knownOf(TREE, more);
+	const read = (workspace: WorkspaceId) => {
+		const things = THINGS[workspace];
+		const level = known.read(workspace) ?? { content: [], sessions: [], places: [] };
+		return things === undefined ? known.read(workspace) : { ...level, things };
+	};
+	return { ...known, read };
+}
+
+it("adds each folder's settings after its sessions, and changes no other line", () => {
+	const lines = linesOf(id("root"), withThings(), false);
+	assert.deepEqual(say(lines), [
+		"loose",
+		"# Marketing",
+		"- Club rules",
+		"+ above 2",
+		"+ hidden 1",
+		"## Campaigns",
+		"photos",
+		"+ session 1",
+		"- Agent",
+		"## Press",
+		"radio",
+		"# Kitchen",
+		"bread",
+		"## Recipes",
+		"- Recipe rules",
+		"## Recipes › Cakes",
+		"tart",
+		"empties 3",
+		"# People (bare)",
+		"- People rules",
+		"# Attic (bare)",
+		"## Box (bare)",
+		"global ",
+		"+ Tools 2",
+		"- Vault",
+	]);
+	const added = new Set(["setting", "settings", "global"]);
+	assert.deepEqual(
+		lines.filter(({ kind, key }) => !added.has(kind) && key !== "Recipes").map(({ key }) => key),
+		linesOf(id("root"), knownOf(TREE), false).map(({ key }) => key),
+	);
+	assert.equal(lines.find((line) => line.kind === "empties")?.settings, 1);
+	assert.ok(say(linesOf(id("root"), withThings({ showsEmpties: () => true }), false)).includes("- Older rules"));
+});
+
+it("opens the inherited, the disabled and a group each on its own, and folds settings with their folder", () => {
+	const flipped = (...keys: string[]) => ({ isFlipped: (key: string) => keys.includes(key) });
+	const open = flipped(foldKey("above", id("Marketing")), foldKey("group", id("root"), "here Tools"));
+	const lines = say(linesOf(id("root"), withThings(open), false));
+	assert.deepEqual(lines.slice(1, 6), ["# Marketing", "- Club rules", "+ above 2", "+ above 2", "+ hidden 1"]);
+	assert.deepEqual(lines.slice(-5), ["global ", "+ Tools 2", "- Tools 1", "- Tools 2", "- Vault"]);
+	const hidden = say(linesOf(id("root"), withThings(flipped(foldKey("hidden", id("Marketing")))), false));
+	assert.ok(hidden.includes("- Old rules"));
+	const closed = { isOpen: (workspace: WorkspaceId) => workspace !== "Marketing" };
+	assert.deepEqual(say(linesOf(id("root"), withThings(closed), false)).slice(1, 3), ["# Marketing", "# Kitchen"]);
+	assert.equal(say(linesOf(id("root"), withThings(flipped(foldKey("global", id("root")))), false)).at(-1), "global ");
+});
+
 it("finds the lines in sight", () => {
-	const lines = linesOf(id("root"), knownOf(TREE), false);
+	const lines = linesOf(id("root"), withThings(), false);
 	const starts = startsOf(lines, DESKTOP);
 	assert.equal(starts.length, lines.length + 1);
 	for (const [at, line] of lines.entries()) {
@@ -190,6 +284,29 @@ it("gives a session the same figure for good, and uses them all about equally", 
 	assert.equal(tones.size, TONES);
 	for (const count of shapes.values()) assert.ok(count > 850 && count < 1150, String(count));
 	assert.ok(SHAPES.every(({ outline }) => /^M[-\d. ]+(C[-\d. ]+)+Z$/.test(outline)));
+});
+
+it("gives a session the same pixel bot for good, all about equally often, and shuts its eyes", () => {
+	assert.equal(pixelsOf(figureOf("01900000-0000-7000-8000-00000000000a")), 3);
+	assert.ok(PIXELS.length >= 30);
+	assert.equal(new Set(PIXELS.map((rows) => rows.replaceAll("o", "#"))).size, PIXELS.length);
+	for (const rows of PIXELS) {
+		assert.match(rows, /^[.#o]{5}(\/[.#o]{5}){4}$/);
+		const eyes = rows.split("/").map((row) => row.split("o").length - 1);
+		assert.deepEqual(
+			eyes.filter((count) => count > 0),
+			[2],
+			rows,
+		);
+	}
+	for (const { awake, asleep } of BOTS) assert.notEqual(awake, asleep);
+	const counts = new Map<number, number>();
+	for (let i = 0; i < 30_000; i++) {
+		const at = pixelsOf(figureOf(`01900000-0000-7000-8000-${i.toString(16).padStart(12, "0")}`));
+		counts.set(at, (counts.get(at) ?? 0) + 1);
+	}
+	assert.equal(counts.size, PIXELS.length);
+	for (const count of counts.values()) assert.ok(count > 850 && count < 1150, String(count));
 });
 
 it("takes the colour from the nearest category above", () => {

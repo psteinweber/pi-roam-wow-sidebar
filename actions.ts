@@ -11,11 +11,12 @@ import {
 	KeepIcon,
 	KeepOffIcon,
 	KeyboardArrowDownIcon,
+	LayersIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import type { Inside } from "./inside.tsx";
 import type { Levels } from "./levels.tsx";
-import { filledIn } from "./list.ts";
+import { filledIn, foldKey, hasOwn } from "./list.ts";
 import { BellIcon, BellOffIcon } from "./material-symbols.tsx";
 import { messages } from "./messages.ts";
 import { isMuted, withMute } from "./mutes.ts";
@@ -38,6 +39,10 @@ type Now = Pick<MyPins, "ids" | "canLook" | "pin" | "unpin" | "changeMutes"> & {
 				readonly levels: Levels;
 				/** How many ids the path of a main folder has. */
 				readonly main: number;
+				/** Which sessions show their things: only while all things show. */
+				readonly things:
+					| { readonly has: (key: string) => boolean; readonly flip: (key: string) => void }
+					| undefined;
 				readonly fold: (workspace: WorkspaceId, open: boolean) => void;
 		  }
 		| undefined;
@@ -90,13 +95,24 @@ const foldsIn = (row: RailRow): readonly WorkspaceId[] => {
 	const { read } = calm.levels;
 	const below = filledIn(row.workspace, read);
 	const level = read(row.workspace);
-	const own = row.path.length > calm.main && level !== undefined && level.sessions.length + level.content.length > 0;
+	const own = row.path.length > calm.main && hasOwn(level);
 	return below.length === 0 ? [] : own ? [row.workspace, ...below] : below;
 };
 const hasOpen = (row: RailRow) => foldsIn(row).some((each) => now?.calm?.levels.isOpen(each) === true);
 const foldAll = async (row: RailRow, open: boolean) => {
 	for (const each of foldsIn(row)) now?.calm?.fold(each, open);
 };
+
+/** Whether it is a session of the list itself, not one in Pinned: only below those there is room for what they hold. */
+const showsThings = (row: RailRow, shown: boolean): boolean => {
+	const calm = now?.calm;
+	if (calm?.things === undefined || row.kind !== "workspace") return false;
+	if (row.workspaceKind !== SessionWorkspace.name || row.presence.kind !== "present") return false;
+	const parent = row.path.at(-2);
+	const listed = parent === undefined ? undefined : calm.levels.read(parent)?.sessions;
+	return listed?.includes(row) === true && calm.things.has(foldKey("session", row.workspace)) === shown;
+};
+const flipThings = async (row: RailRow) => now?.calm?.things?.flip(foldKey("session", row.workspace));
 
 export const ROW_ACTIONS: readonly RailAction[] = [
 	{
@@ -118,6 +134,15 @@ export const ROW_ACTIONS: readonly RailAction[] = [
 			if (space === undefined) return;
 			await changeSpaces?.(withoutItem(space.id, atOf(row), wayTo(row)), context);
 		},
+	},
+	{
+		id: wowSidebarPlugin.id("project"),
+		title: messages.message("projectInside"),
+		icon: AddIcon,
+		// Right above Pi Roam's own "New…", which has everything else.
+		order: 19,
+		appliesTo: (row) => now !== undefined && isPlace(row),
+		run: async (row) => now?.ask({ kind: "project", workspace: row.workspace }),
 	},
 	{
 		id: wowSidebarPlugin.id("open"),
@@ -143,6 +168,22 @@ export const ROW_ACTIONS: readonly RailAction[] = [
 		order: 1,
 		appliesTo: (row) => foldsIn(row).length > 0 && !hasOpen(row),
 		run: (row) => foldAll(row, true),
+	},
+	{
+		id: wowSidebarPlugin.id("things-show"),
+		title: messages.message("showThings"),
+		icon: LayersIcon,
+		order: 5,
+		appliesTo: (row) => showsThings(row, false),
+		run: flipThings,
+	},
+	{
+		id: wowSidebarPlugin.id("things-hide"),
+		title: messages.message("hideThings"),
+		icon: LayersIcon,
+		order: 5,
+		appliesTo: (row) => showsThings(row, true),
+		run: flipThings,
 	},
 	{
 		id: wowSidebarPlugin.id("pin"),

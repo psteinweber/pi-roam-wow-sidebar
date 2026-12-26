@@ -110,7 +110,7 @@ function SpaceView({ model }: { readonly model: RailModel }) {
 	);
 }
 
-const noEmpties = () => {};
+const nothing = () => {};
 
 function SpaceList({ model, space }: { readonly model: RailModel; readonly space: Space }) {
 	const { t } = useMessages(messages);
@@ -145,7 +145,7 @@ function SpaceList({ model, space }: { readonly model: RailModel; readonly space
 	if (empty) return <output className={styles.note}>{t("emptySpace")}</output>;
 	return (
 		<div {...order.handlers} className={styles.calm}>
-			<Lines label={space.name} lines={lines} model={model} root={model.root} showEmpties={noEmpties} />
+			<Lines flip={nothing} label={space.name} lines={lines} model={model} root={model.root} showEmpties={nothing} />
 			<span aria-live="polite" className={styles.said}>
 				{order.said}
 			</span>

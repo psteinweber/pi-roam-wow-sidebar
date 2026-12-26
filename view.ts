@@ -33,6 +33,8 @@ export type Question =
 	| { readonly kind: "add"; readonly space: string }
 	/** In which folder a new session of a space goes. */
 	| { readonly kind: "new"; readonly space: string }
+	/** The form of a new project in a folder. */
+	| { readonly kind: "project"; readonly workspace: WorkspaceId }
 	/** Into which space to put something. */
 	| {
 			readonly kind: "space";

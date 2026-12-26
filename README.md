@@ -22,7 +22,17 @@ Sessions are what you press, so they are large. Folders are the headings between
 - **Every session has a shape**, always the same, in the colour of the folder it is in. Muted ones have their eyes shut.
 - **A folder** is a small grey heading. Press it to fold it. Press a name before the › for that folder's menu.
 - **Point at a heading** for **+** (a new session there) and its menu, which also opens the folder or folds all in it.
+- **New project inside** is in the menu of every project and folder.
 - **Documents and boards** have a square tile with their icon.
+
+**Pixel bots.** Prefer small robots to shapes? Choose them in your settings under **Preferences, Session figures**. Only you see
+the change, and you can switch back at any time.
+
+<img src="docs/both-looks.png" alt="The same sidebar twice: on the left with shapes, on the right with pixel bots" width="608">
+
+<img src="docs/pixel-bots.png" alt="The sidebar with pixel bots, in light and dark" width="608">
+
+**All things.** The layers button at the foot of the sidebar also shows each folder's settings in the list, as small grey lines.
 
 You liked the tree better? Choose it in your settings under **Preferences, Sidebar list**.
 
@@ -43,10 +53,12 @@ Every project and folder has **Choose icon** in its own menu. It gives the sessi
 row if it is pinned.
 
 - **Search** over 600 icons by everyday words, in English or German: "money", "Geld", "hiring".
-- **Colours** help to tell them apart.
+- **19 colours** help to tell them apart, each with a shade for light and one for dark.
 - **Any emoji** works too: type it in the search.
+- **A website's icon**: type its address, such as `example.com`, and press Enter. A direct link to a picture works too.
+  Your Pi Roam server then fetches it, once: see [below](#before-you-install).
 
-<img src="docs/icons.png" alt="The icon picker with a search field, ten colours and groups of icons" width="303">
+<img src="docs/icons.png" alt="The icon picker with a search field, 19 colours and groups of icons" width="303">
 
 A pin without an icon shows its first letter. Right-click a pin to move it or unpin it.
 
@@ -82,6 +94,11 @@ This is an unofficial, experimental plugin, written by AI agents and tested on P
 
 - It acts as you, with your rights. Read the code first.
 - It wraps Pi Roam's own sidebar, so a Pi Roam update can break parts of it.
+- It loads something from the internet in one case only: when you type a website's address in the icon search and press Enter
+  or the line below it. Then your Pi Roam server, not your browser, asks that website for its page and its icon, and
+  follows its redirects and its link to the icon, also to another host. These see your server's address. Your browser makes
+  a small picture of it, which your server keeps. Showing it later asks no website.
+  [More about this](docs/details.md#what-the-server-fetches)
 
 [How everything works in detail, what it can access, its limits, and how to develop it](docs/details.md)
 

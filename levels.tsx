@@ -6,13 +6,13 @@
 // One thing differs: to Pi Roam a folder nobody has opened yet is folded, and it doesn't say which of the two. In the calm
 // list a folder inside another is open until the person folds it here.
 
-import { arr, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { arr, str, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { plugin, slotOf, useHost, useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import type { HeldLevel, LevelAnswer, RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useEmpty } from "./inside.tsx";
 import { KeepPinned } from "./keep.tsx";
-import type { Level, PlaceRow } from "./list.ts";
+import { foldKey, type Level, type PlaceRow, type Things } from "./list.ts";
 import { messages } from "./messages.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
 
@@ -119,6 +119,9 @@ function ReadLevel({ main, alone = false, ...props }: Props & { readonly main: b
 			) : (
 				<Put {...props} answer={answer} content={NO_ROWS} />
 			)}
+			{present && !alone && model.thingsShown === "all" ? (
+				<ReadOpened levels={props.levels} model={model} rows={model.level(answer.value).sessions} />
+			) : null}
 			{places.map((row) =>
 				row.kind !== "workspace" ? null : main ? (
 					<ReadMain key={row.workspace} levels={props.levels} model={model} only={places.length === 1} row={row} />
@@ -149,17 +152,67 @@ export const ReadThings = memo(function ReadThings(props: Props & { readonly ses
 	return null;
 });
 
+/** The lines that fold settings, and the sessions whose things show: those the person changed on this device. */
+const Flipped = plugin(wowSidebarPlugin.name).pageSlot<readonly string[]>("flipped", {
+	initial: [],
+	stored: { version: 1, schema: arr(str()) },
+});
+
+export function useFlipped(): readonly [flipped: readonly string[], flip: (key: string) => void] {
+	const [flipped] = usePageSlot(Flipped);
+	return [flipped, useFlips().flip];
+}
+
+/** The same for a menu, which asks when it opens. */
+export function useFlips() {
+	const host = useHost();
+	return useMemo(() => {
+		const slot = slotOf(host, Flipped);
+		const has = (key: string) => slot.read().includes(key);
+		const flip = (key: string) =>
+			slot.set(has(key) ? slot.read().filter((each) => each !== key) : [...slot.read(), key]);
+		return { has, flip };
+	}, [host]);
+}
+
+/** Of these sessions, reads the things of the ones the person asked for. */
+function ReadOpened({ rows, ...props }: Pick<Props, "levels" | "model"> & { readonly rows: readonly RailRow[] }) {
+	const [flipped] = usePageSlot(Flipped);
+	if (flipped.length === 0) return null;
+	return rows
+		.filter(({ workspace }) => flipped.includes(foldKey("session", workspace)))
+		.map(({ workspace, path }) => <ReadSession key={workspace} {...props} path={path} workspace={workspace} />);
+}
+
+function ReadSession({ levels, model, workspace, path }: Props) {
+	const [by] = useState(() => Symbol());
+	const things = model.sessionThings(workspace, path, model.source.useThings(workspace), model.source.useGrouping());
+	useLayoutEffect(() => {
+		if (things.kind === "loading") return;
+		const content = things.kind === "ready" ? things.content : NO_ROWS;
+		levels.set(workspace, by, { content, sessions: NO_ROWS, places: NO_ROWS, things });
+	}, [levels, workspace, by, things]);
+	useLayoutEffect(() => () => levels.set(workspace, by, undefined), [levels, workspace, by]);
+	return null;
+}
+
 type Answered = Props & { readonly answer: LevelAnswer<HeldLevel> };
 
-/** With the documents, boards and other things that have a view of their own, unless the person switched them off. */
+/** With the documents, boards and other things that have a view of their own, and with all things its settings. */
 function WithContent(props: Answered) {
 	const { model, workspace, path } = props;
 	const things = model.things(workspace, path, model.source.useThings(workspace), model.source.useGrouping());
-	return <Put {...props} content={things.kind === "ready" ? things.content : NO_ROWS} />;
+	return (
+		<Put
+			{...props}
+			content={things.kind === "ready" ? things.content : NO_ROWS}
+			things={model.thingsShown === "all" && things.kind !== "loading" ? things : undefined}
+		/>
+	);
 }
 
-function Put(props: Answered & { readonly content: readonly RailRow[] }) {
-	const { levels, model, workspace, answer, content } = props;
+function Put(props: Answered & { readonly content: readonly RailRow[]; readonly things?: Things | undefined }) {
+	const { levels, model, workspace, answer, content, things } = props;
 	const [by] = useState(() => Symbol());
 	const away = useMessages(messages).t("unavailable");
 	const level = useMemo((): Level => {
@@ -173,8 +226,9 @@ function Put(props: Answered & { readonly content: readonly RailRow[] }) {
 			sessions: sessions as readonly PlaceRow[],
 			places: places as readonly PlaceRow[],
 			loading: answer.value.children === undefined,
+			things,
 		};
-	}, [model, answer, content, away]);
+	}, [model, answer, content, things, away]);
 	useLayoutEffect(() => levels.set(workspace, by, level), [levels, workspace, by, level]);
 	useLayoutEffect(() => () => levels.set(workspace, by, undefined), [levels, workspace, by]);
 	return null;

@@ -21,7 +21,11 @@ as well. The first icon brings everything back.
   Roam's own style, and any emoji you type in the search. The search knows everyday words in English and German. There is
   one icon per place: it shows in the row and in the tree. In the list it only gives
   the colour, and a pin's own name is a small grey heading as any other. A pin without one shows its first letter.
-- **Colours.** Ten, or none. Each has one shade for light and one for dark, chosen for contrast.
+- **A website's icon.** Type an address in the picker's search and press Enter. It is fetched once and kept as a small picture:
+  it stays when the site is down, and no browser asks the site. Choose it again to refresh it. A folder's colour stays.
+- **Colours.** 19, or none. Each has one shade for light and one for dark. In light, the brightest (yellow, amber, lime, mint) are weaker
+  as a thin icon.
+- **New project inside**, in the menu of a project or folder, opens Pi Roam's own form for a project in it.
 - **Spaces.** Up to 20 lists of your own, each with a name, an icon and up to 300 places in its order. They stand after All
   and Unread, in grey, before the pinned folders. **Add agents or folders** in a space's menu finds sessions, folders,
   documents, boards and widgets, also those that agents made in a session. A folder brings all sessions in it and below
@@ -42,9 +46,14 @@ as well. The first icon brings everything back.
   unread.
 - **Shapes.** One of 16, in one of three tones, with a tilt and a gaze, all from the session's id: the same on every device
   and for everybody. The colour is that of the nearest folder with an icon. It is grey without one.
+- **Pixel bots** in place of the shapes: in your settings, **Preferences, Session figures**. One of 30, from the same id, in the
+  same colours. Muted ones have flat eyes. It is a setting of your own, and others go on seeing what they chose. Things keep their tiles.
 - **Things.** Documents and boards stand before the sessions, as in the tree, each with its icon on a square tile in the
-  colour of its folder. When you switch on all things (inherited ones
-  too), the sidebar shows the tree, which has a place for them.
+  colour of its folder. The layers button in the sidebar's foot shows none, these, or all things. With all, the list stays as
+  it is and each folder's settings follow its sessions as small grey lines, then **Inherited** and **Disabled**, folded until
+  you press them. The ones of the top level are under **Global** at the end. A folder that is only a name before a › gets a
+  heading of its own for its settings, and the line of empty folders says how many are in them. What is in a session shows
+  with **Show what is in it** in its menu.
 - **The tree** is still there: in your settings, **Preferences, Sidebar list**. A project or folder with an icon is a category, on a tile in its colour (grey without one). Any other is a
   level with a chevron. What is in a place starts where its name does. A closed one has a dot when something in it is
   unread, however deep, and a place with no session anywhere in it is paler.
@@ -67,9 +76,25 @@ whole tree. It returns to your pin when you open something in there, or when you
 
 ## What it can access
 
-- It acts as you, with your rights. It has no network of its own and no agent tool.
+- It acts as you, with your rights. It has no agent tool. It uses the network for one thing: the icon of a website
+  whose address you type (next part).
 - It reads the names of the projects and sessions you can see, and what goes on in them: unread, working or failed. It reads no messages.
-- It stores your pins, spaces, icons, colours and mutes by their ids with your Pi Roam preferences, and the last one shown in this browser.
+- It stores your pins, spaces, icons, colours, mutes and the two choices for the list with your Pi Roam preferences, and the last one shown in this browser.
+
+## What the server fetches
+
+Only when a signed-in person types an address in the icon search and presses Enter or the line below it. Typing alone sends
+nothing. The server asks, not the browser, and without cookies: for the page, then for the first `<link rel="icon">` in it (else
+`apple-touch-icon`), else for `/favicon.ico`. An address that is a picture itself is taken as it is. The link and a redirect can lead
+to another host, which is then asked too. Each of them sees the server's address and the name `WowSidebar`.
+
+- **Where to.** Only `http` and `https` on their usual ports, without a name or password. Every address a name has must be
+  public, and none of the server's own; it then connects to exactly those. Each of at most 4 redirects is checked the same way.
+- **How much.** 8 seconds in all, 512 KB for each answer, and 4,096 pixels a side where the picture says its size.
+- **What comes back.** PNG, JPEG, GIF, WebP, ICO or SVG, told by its bytes and not by what the site says. The browser draws it
+  into a canvas and sends back that drawing: a PNG of at most 96 pixels and 20 KB. The server checks it before it stores it,
+  the page before it shows it, as an `<img>`. The original is never stored.
+- **Not found** has one sentence, whatever the reason, so that it tells nothing about the server's network.
 
 ## Limits
 
@@ -91,7 +116,8 @@ In a section of Pi Roam's own rail (`RailModel.sections`), before all others. Th
 `levels.tsx` reads each place's level through the rail's model (`RailModel.source`), as Pi Roam's tree does, so rights,
 marks and order are the same. Below a folded main folder nothing is read. `list.ts` makes the lines of it, and
 `calm-list.tsx` draws them: every session and every folder with Pi Roam's own `RailRowView`. The plugin adds the fold, the
-plus and the names between. In a list of more than 40 lines only those near the window are drawn, and the one with the focus.
+plus and the names between. Settings are read only while all things show, and those of a session only when asked for; how
+high and how big their lines are is said once, in `list.ts` (`DESKTOP`, `PHONE`). In a list of more than 40 lines only those near the window are drawn, and the one with the focus.
 
 Pi Roam's own section with the tree still draws the Archive. If the list fails, that section shows the whole tree again.
 
@@ -135,7 +161,10 @@ In preferences of their own, so that every version of the plugin can read what a
   letter of such a pin, and leave the list alone.
 
 - `spaces` is new: each with its name, icon, folders, its order, and what was taken out. Older versions leave it alone.
+- `favicons` is a table of the plugin's own, not a preference: each person's pictures by their hash, at most 320 of 20 KB. A look or
+  a space only holds the name, `:site-…`. Older versions show the letter. Unused pictures go when the next one is saved.
 - `listing` is new: `calm` or `tree`. Older versions don't know it and show the tree.
+- `figures` is new: `shapes` or `pixels`. Older versions don't know it and show the shapes.
 - `mutes` is new: the ids of what you muted, and of what you unmuted inside it. Older versions leave it alone.
 
 If an older version gives a pin another icon, that one wins. An icon this version can't draw shows the letter, and a colour
@@ -169,6 +198,8 @@ PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=/usr/bin/google-chrome npm test
 `/tmp/pi-roam-shots/`. Copy them to `docs/` without the `docs-`.
 
 `test/make-shapes.ts` writes `shapes.ts`, the outlines of the 16 shapes.
+
+`pixels.ts` has the pixel bots as text, 5 rows of 5. Their order is final, as is that of the shapes.
 
 `test/speed.test.ts` measures a switch with 300 sessions in 40 projects.
 

@@ -45,6 +45,7 @@ import {
 	TrendingUpIcon,
 } from "./material-symbols.tsx";
 import styles from "./sidebar.module.css";
+import { SiteIcon } from "./site-icon.tsx";
 
 const DRAWN: Readonly<Record<IconName, ComponentType>> = {
 	growth: TrendingUpIcon,
@@ -105,6 +106,8 @@ export function Face(props: { readonly look: Look | undefined; readonly letters:
 				<LineIcon name={face.name} />
 			) : face.kind === "outline" ? (
 				<Outline path={face.outline} />
+			) : face.kind === "site" ? (
+				<SiteIcon instead={letters || <PublicIcon />} picture={face.picture} />
 			) : face.kind === "emoji" ? (
 				face.emoji
 			) : (

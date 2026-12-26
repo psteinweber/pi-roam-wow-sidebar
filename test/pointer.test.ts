@@ -165,4 +165,38 @@ describe("the pointer", { skip: BROWSER_SKIP, timeout: 200_000 }, () => {
 		assert.deepEqual(space, await looks(pin, `${pin} [data-coding-row-name]`));
 		await w.click(`${ROW} [aria-label='All projects']`);
 	});
+
+	it("fills a line of settings alone, beside the open session, and keeps its own fill on the open one", async () => {
+		const things = "[data-coding-things-switch]";
+		await w.click(things);
+		await w.wait(`document.querySelector("${things}").dataset.codingThingsSwitch === "all"`);
+		const folder = p.at("Cakes");
+		const fold = `${SEEN} [data-wow-sidebar-key="above ${folder}"] button`;
+		const own = `${line("Lemon tart")} + [data-wow-sidebar-line=setting]`;
+		await w.wait(`document.querySelector('${fold}') !== null && document.querySelector('${own}') !== null`);
+		await w.click(fold);
+		await w.wait(`document.querySelector('${fold}').ariaExpanded === "true"`);
+		const inherited = `${SEEN} [data-wow-sidebar-key="above ${folder}"] + li`;
+		const global = `${SEEN} [data-wow-sidebar-line=global]`;
+		const selectedAt = async (selector: string, count: number, part: string, from?: number) => {
+			const { fills, lined } = await point(selector, from);
+			assert.equal(fills.length, count, `${part}: ${JSON.stringify(fills)}`);
+			apart(fills, part);
+			assert.deepEqual(lined, [], part);
+		};
+		await selectedAt(line("Lemon tart"), 1, "the open session", 190);
+		await selectedAt(own, 2, "a setting", 190);
+		await selectedAt(`${own} [data-coding-more]`, 2, "its menu");
+		await selectedAt(fold, 2, "Inherited");
+		await selectedAt(inherited, 2, "an inherited one", 190);
+		await w.browser.evaluate(`document.querySelector('${global}').scrollIntoView({ block: "center" })`);
+		await selectedAt(global, 2, "Global");
+		await selectedAt(`${global} + li`, 2, "below Global", 190);
+		await w.browser.evaluate(`document.querySelector('${own} a').click()`);
+		await w.wait(`document.querySelector('${own} a[aria-current=page]') !== null`);
+		await w.browser.evaluate(`document.querySelector('${own}').scrollIntoView({ block: "center" })`);
+		await selectedAt(own, 1, "the open setting", 190);
+		await selectedAt(line("Lemon tart"), 2, "the session above it", 190);
+		await selectedAt(fold, 2, "the line below it");
+	});
 });

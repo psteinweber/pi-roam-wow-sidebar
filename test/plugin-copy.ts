@@ -11,11 +11,17 @@ const LEFT_OUT = new Set(["node_modules", ".git", "test"]);
 
 export type PluginCopy = { readonly dir: string; refresh(): Promise<void>; remove(): Promise<void> };
 
-export async function pluginCopy(before?: (own: string) => string): Promise<PluginCopy> {
+export async function pluginCopy(before?: (own: string) => string, sites?: string): Promise<PluginCopy> {
 	const parent = await mkdtemp(join(tmpdir(), "wow-sidebar-test-"));
 	const dir = join(parent, "wow-sidebar");
 	const refresh = () => cp(ROOT, dir, { recursive: true, filter: (from) => !LEFT_OUT.has(basename(from)) });
 	await refresh();
+	if (sites !== undefined) {
+		// Invented websites in place of the way out.
+		const [stand, store] = [join(dir, "sites.ts"), join(dir, "favicon-store.ts")];
+		await cp(sites, stand);
+		await writeFile(store, (await readFile(store, "utf8")).replace("./favicon-net.ts", "./sites.ts"));
+	}
 	if (before !== undefined) {
 		const own = join(dir, "own.ts");
 		await writeFile(own, before(await readFile(own, "utf8")));

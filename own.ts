@@ -3,10 +3,14 @@
 import {
 	arr,
 	bool,
+	bytes,
 	type KindName,
+	method,
 	obj,
 	oneOf,
 	opt,
+	PersonId,
+	Server,
 	type Static,
 	str,
 	ThingId,
@@ -14,6 +18,7 @@ import {
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { ReadAt, SessionSummary, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { BASE64_MAX, FAVICON_KEY } from "./favicon.ts";
 import { wowSidebarPlugin } from "./plugin.ts";
 
 /** The most pins a person can have. */
@@ -80,6 +85,14 @@ export const Listing = wowSidebarPlugin.preference("listing", {
 });
 export type StoredListing = Static<typeof Listing.schema>;
 
+/** What stands for a session in the calm list: today's shapes, or a small bot of squares. */
+export const Figures = wowSidebarPlugin.preference("figures", {
+	version: 1,
+	schema: oneOf("shapes", "pixels"),
+	default: "shapes",
+});
+export type StoredFigures = Static<typeof Figures.schema>;
+
 /** The most spaces a person can have, and what each can hold. */
 export const SPACES_MAX = 20;
 export const ITEMS_MAX = 300;
@@ -113,6 +126,29 @@ export const Spaces = wowSidebarPlugin.preference("spaces", {
 	default: [],
 });
 export type StoredSpace = Static<typeof Spaces.schema>[number];
+
+/** The websites' icons of the signed-in person. */
+export const Favicons = wowSidebarPlugin.remote("favicons", {
+	version: 1,
+	params: {},
+	hostAddress: () => Server(),
+	admission: obj({ person: PersonId }),
+	methods: {
+		/** The picture as the site has it: to be drawn, never to be stored or opened. */
+		find: method(obj({ address: str({ max: 2000 }) }), obj({ type: str(), bytes: bytes() })),
+		/** Keeps a small PNG and answers what a look holds for it. */
+		save: method(obj({ base64: str({ max: BASE64_MAX }) }), obj({ icon: str() })),
+	},
+});
+
+/** One of the person's pictures, each read on its own: the looks, sent whole at each change, only name it. Empty: none. */
+export const Favicon = wowSidebarPlugin.remote("favicon", {
+	version: 1,
+	params: { key: str({ pattern: FAVICON_KEY.source }) },
+	hostAddress: () => Server(),
+	admission: obj({ person: PersonId }),
+	state: { base64: str() },
+});
 
 /**
  * The things with a view of their own that Pi Roam comes with, by name: they are found in the picker of a space. Pi Roam

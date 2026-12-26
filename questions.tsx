@@ -2,9 +2,11 @@
 // which folder a new session of a space goes. A question is a page slot: Pi Roam's menus ask from outside of React.
 
 import { BACKGROUND_CONTEXT, PI_WORKSPACE, reportError, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	AddIcon,
+	AddThing,
 	ErrorLine,
 	FolderIcon,
 	ForumIcon,
@@ -54,6 +56,18 @@ export function Questions(props: Props) {
 	const { spaces } = props.switcher;
 	if (asked === undefined) return null;
 	const close = () => ask(undefined);
+	// Pi Roam's own sheet, at the form its "New…" leads to. Who may not make one there gets the list of what they may.
+	if (asked.kind === "project")
+		return (
+			<AddThing
+				key={asked.workspace}
+				onAdded={close}
+				onClose={close}
+				opens
+				start={{ kind: Project.name }}
+				workspace={asked.workspace}
+			/>
+		);
 	const space = asked.kind === "add" || asked.kind === "new" ? spaceOf(spaces, asked.space as WorkspaceId) : undefined;
 	const title =
 		asked.kind === "pin"
@@ -79,7 +93,7 @@ export function Questions(props: Props) {
 }
 
 /** What was pressed for it, else what it is about. */
-function anchorOf(asked: Question): HTMLElement | null {
+function anchorOf(asked: Exclude<Question, { readonly kind: "project" }>): HTMLElement | null {
 	const seen = "[data-wow-sidebar-seen]";
 	const plus = "[data-wow-sidebar-plus]";
 	const wanted =
